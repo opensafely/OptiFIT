@@ -38,7 +38,19 @@ fit[, eth_grp := fcase(
   default = NA_character_
 )]
 
+fit[, comp_grp := factor(
+  fcase(
+    fit_comparator %in% c("<", "<="), "less",
+    fit_comparator %in% c(">", ">="), "more",
+    fit_comparator %in% c("=", "~"),  "equal"
+  ),
+  levels = c("less", "more", "equal")
+)]
+
+fit[region == "", region := " Missing"]
+
 fit0 <- fit[index_fit_value == 0]
+fit0[region == "", region := "no region"]
 
 make_tab <- function(v) {
   t      <- table(fit0[[v]], fit0$region)
@@ -55,12 +67,13 @@ make_tab <- function(v) {
 }
 
 t_year <- make_tab("index_fit_year")
+t_comp <- make_tab("comp_grp")
 t_age  <- make_tab("age_cat")
 t_sex  <- make_tab("gender")
 t_eth  <- make_tab("eth_grp")
 t_imd  <- make_tab("imd_quintile")
 
-tab_zero <- rbind(t_year, t_age, t_sex, t_eth, t_imd)
+tab_zero <- rbind(t_year, t_comp, t_age, t_sex, t_eth, t_imd)
 
 print(
   xtable(tab_zero),
