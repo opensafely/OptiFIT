@@ -67,13 +67,12 @@ make_tab <- function(v) {
 }
 
 t_year <- make_tab("index_fit_year")
-t_comp <- make_tab("comp_grp")
 t_age  <- make_tab("age_cat")
 t_sex  <- make_tab("gender")
 t_eth  <- make_tab("eth_grp")
 t_imd  <- make_tab("imd_quintile")
 
-tab_zero <- rbind(t_year, t_comp, t_age, t_sex, t_eth, t_imd)
+tab_zero <- rbind(t_year, t_age, t_sex, t_eth, t_imd)
 
 print(
   xtable(tab_zero),
