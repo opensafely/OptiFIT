@@ -1,5 +1,11 @@
 {
   "files": {
+    "opensafely-ethnicity-snomed-0removed.csv": {
+      "id": "opensafely/ethnicity-snomed-0removed/22911876",
+      "url": "https://www.opencodelists.org/codelist/opensafely/ethnicity-snomed-0removed/22911876/",
+      "downloaded_at": "2026-12-04 12:46:06.293979+00:00Z",
+      "sha": "d95a2f826299563aa57f6fa99009e6e13a65151b"
+    },
     "nhsd-primary-care-domain-refsets-faecimm_cod.csv": {
       "id": "nhsd-primary-care-domain-refsets/faecimm_cod/20260630",
       "url": "https://www.opencodelists.org/codelist/nhsd-primary-care-domain-refsets/faecimm_cod/20260630/",
