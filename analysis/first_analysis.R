@@ -91,9 +91,14 @@ fit[, fit_cat := fcase(
   index_fit_value >= 11 & index_fit_value < 20, "11.00-19.99",
   index_fit_value >= 20 & index_fit_value < 40, "20.00-39.99",
   index_fit_value >= 40 & index_fit_value < 100, "40.00-99.99",
-  index_fit_value >= 100 & index_fit_value < 200, "100.00-199.99",
-  index_fit_value >= 200 & index_fit_value < 400, "200.00-399.99",
-  index_fit_value >= 400, ">=400"
+  index_fit_value == 100, "100.00",
+  index_fit_value > 100 & index_fit_value < 200, "100.01-199.99",
+  index_fit_value == 200, "200.00",
+  index_fit_value > 200 & index_fit_value < 300, "200.01-299.99",
+  index_fit_value == 300, "300.00", 
+  index_fit_value > 300 & index_fit_value < 400, "300.01-399.99",
+  index_fit_value == 400, "400.00",
+  index_fit_value > 400, ">400.00"
 )]
 
 fit[, fit_cat := factor(
@@ -124,9 +129,14 @@ fit[, fit_cat := factor(
     "11.00-19.99",
     "20.00-39.99",
     "40.00-99.99",
-    "100.00-199.99",
-    "200.00-399.99",
-    ">=400"
+    "100.00",
+    "100.01-199.99",
+    "200.00",
+    "200.01-299.99",
+    "300.00",
+    "300.01-399.99",
+    "400.00",
+    ">400.00"
   ),
   ordered = TRUE
 )]
@@ -246,6 +256,7 @@ fit2 <- fit[gender != "I"]
 #  )
 #}, keyby = index_fit_code]
 
+fit2 <- fit[gender != "I"]
 ##year
 fit2_year <- fit2[, {
   n_false <- sum(fit10 == FALSE, na.rm = TRUE)
@@ -428,4 +439,55 @@ print(
   file = "output/tbl1_no_indeterminate_gender_value_nozero.html"
 )
 
-fit2[index_fit_value < 0, .N]
+
+############################################################
+fit2[, comp_grp := factor(
+  fcase(
+    fit_comparator %in% c("<", "<="), "less",
+    fit_comparator %in% c(">", ">="), "more",
+    fit_comparator %in% c("=", "~"), "equal",
+    fit_comparator == "", "no_comparator"
+  ),
+  levels = c("less", "more", "equal", "no_comparator")
+)]
+fit2[, .N, keyby = comp_grp]
+
+## fit_cat by region
+reg <- fit2[, .N, keyby = .(fit_cat, region)]
+reg[region == "", region := "missing"]
+reg[, rowpct := round(N / sum(N) * 100, 1), by = fit_cat]
+reg_wide <- dcast(reg, fit_cat ~ region, value.var = c("N", "rowpct"), fill = 0)
+reg_tot <- fit2[, .(Total = .N), keyby = fit_cat]
+tab <- merge(reg_tot, reg_wide, by = "fit_cat")
+setnames(tab, "fit_cat", "level")
+
+# put each region's N next to its rowpct
+regions <- unique(reg$region)
+setcolorder(tab, c("level", "Total",
+                   as.vector(rbind(paste0("N_", regions),
+                                   paste0("rowpct_", regions)))))
+
+## comp_grp by region
+## ---- 2. comp_grp by region ----
+comp <- fit2[, .N, keyby = .(comp_grp, region)]
+comp[region == "", region := "missing"]
+comp[, rowpct := round(N / sum(N) * 100, 1), by = comp_grp]
+
+comp_wide <- dcast(comp, comp_grp ~ region, value.var = c("N", "rowpct"), fill = 0)
+
+comp_tot <- fit2[, .(Total = .N), keyby = comp_grp]
+
+tab_comp <- merge(comp_tot, comp_wide, by = "comp_grp")
+setnames(tab_comp, "comp_grp", "level")
+setcolorder(tab_comp, c("level", "Total",
+                   as.vector(rbind(paste0("N_", regions),
+                                   paste0("rowpct_", regions)))))
+
+tab_region_value_comp <- rbind(tab, tab_comp)
+setcolorder(tab_region_value_comp, c("level", "Total"))
+print(
+  xtable(tab_region_value_comp),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region.html"
+)

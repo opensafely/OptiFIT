@@ -17,6 +17,7 @@ actions:
         fit2_all: output/tbl1_no_indeterminate_gender.html
         fit2_zero_all: output/tbl1_no_indeterminate_gender_value_zero.html
         fit2_nozero_all: output/tbl1_no_indeterminate_gender_value_nozero.html
+        tab_region_value_comp: output/tbl_value_distribution_among_region.html
 
   comparator_analysis:
     run: r:v2 analysis/comparator_analysis.R
