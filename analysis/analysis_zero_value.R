@@ -30,11 +30,11 @@ fit[, .(
 ), keyby = gender]
 
 fit[, eth_grp := fcase(
-  ethnicity %in% c("A", "B", "C"), "White",
-  ethnicity %in% c("D", "E", "F", "G"), "Mixed",
-  ethnicity %in% c("H", "J", "K", "L"), "Asian",
-  ethnicity %in% c("M", "N", "P"), "Black",
-  ethnicity %in% c("R", "S", "Z"), "Others",
+  ethnicity_sus %in% c("A", "B", "C"), "White",
+  ethnicity_sus %in% c("D", "E", "F", "G"), "Mixed",
+  ethnicity_sus %in% c("H", "J", "K", "L"), "Asian",
+  ethnicity_sus %in% c("M", "N", "P"), "Black",
+  ethnicity_sus %in% c("R", "S", "Z"), "Others",
   default = NA_character_
 )]
 
@@ -53,17 +53,24 @@ fit0 <- fit[index_fit_value == 0]
 fit0[region == "", region := "no region"]
 
 make_tab <- function(v) {
+  lv <- if (is.factor(fit[[v]])) levels(fit[[v]]) else sort(unique(fit[[v]]))
+  t_all <- table(factor(fit[[v]],  levels = lv))
   t      <- table(fit0[[v]], fit0$region)
   total  <- rowSums(t)
   rowpct <- round(100 * prop.table(t, 1), 1)
+  colpct <- round(100 * prop.table(t, 2), 1)   # column %: share of each region's patients in each category
   
   out <- data.table(
     variable = v,
     level    = rownames(t),
+    All_fit  = paste0(as.integer(t_all), " (", round(100 * as.integer(t_all) / sum(t_all), 1), "%)"),
     Total    = paste0(total, " (", round(100 * total / sum(total), 1), "%)")
   )
-  cells <- matrix(paste0(t, " (", rowpct, "%)"), nrow = nrow(t), dimnames = dimnames(t))
-  cbind(out, as.data.table(cells))
+  cells_row <- matrix(paste0(t, " (", rowpct, "%)"), nrow = nrow(t), dimnames = dimnames(t))
+  cells_col <- matrix(paste0(colpct, "%"),           nrow = nrow(t), dimnames = dimnames(t))
+  colnames(cells_col) <- paste0(colnames(t), "_colpct")
+  
+  cbind(out, as.data.table(cells_row), as.data.table(cells_col))
 }
 
 t_year <- make_tab("index_fit_year")
