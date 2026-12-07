@@ -46,3 +46,10 @@ actions:
     outputs:
       moderately_sensitive:
         tab_zero: output/tbl_zero_value.html
+  
+  analysis_ethnicity:
+   run: r:v2 analysis/analysis_ethnicity.R
+   needs: [generate_dataset]
+   outputs:
+     moderately_sensitive:
+       strat_wide: output/tbl_compare_ethnicity_strategies.html
