@@ -456,34 +456,40 @@ fit2[, .N, keyby = comp_grp]
 reg <- fit2[, .N, keyby = .(fit_cat, region)]
 reg[region == "", region := "missing"]
 reg[, rowpct := round(N / sum(N) * 100, 1), by = fit_cat]
-reg_wide <- dcast(reg, fit_cat ~ region, value.var = c("N", "rowpct"), fill = 0)
+reg[, colpct := round(N / sum(N) * 100, 1), by = region]  
+reg_wide <- dcast(reg, fit_cat ~ region, value.var = c("N", "rowpct", "colpct"), fill = 0)
 reg_tot <- fit2[, .(Total = .N), keyby = fit_cat]
-tab <- merge(reg_tot, reg_wide, by = "fit_cat")
-setnames(tab, "fit_cat", "level")
+reg_tot[, Total_colpct := round(Total / sum(Total) * 100, 1)]
+tab_reg <- merge(reg_tot, reg_wide, by = "fit_cat")
+setnames(tab_reg, "fit_cat", "level")
 
 # put each region's N next to its rowpct
 regions <- unique(reg$region)
-setcolorder(tab, c("level", "Total",
+setcolorder(tab_reg, c("level", "Total", "Total_colpct",
                    as.vector(rbind(paste0("N_", regions),
-                                   paste0("rowpct_", regions)))))
+                                   paste0("rowpct_", regions),
+                                   paste0("colpct_", regions)))))
 
 ## comp_grp by region
 ## ---- 2. comp_grp by region ----
 comp <- fit2[, .N, keyby = .(comp_grp, region)]
 comp[region == "", region := "missing"]
 comp[, rowpct := round(N / sum(N) * 100, 1), by = comp_grp]
+comp[, colpct := round(N / sum(N) * 100, 1), by = comp_grp] 
 
-comp_wide <- dcast(comp, comp_grp ~ region, value.var = c("N", "rowpct"), fill = 0)
+comp_wide <- dcast(comp, comp_grp ~ region, value.var = c("N", "rowpct", "colpct"), fill = 0)
 
 comp_tot <- fit2[, .(Total = .N), keyby = comp_grp]
+comp_tot[, Total_colpct := round(Total / sum(Total) * 100, 1)]
 
 tab_comp <- merge(comp_tot, comp_wide, by = "comp_grp")
 setnames(tab_comp, "comp_grp", "level")
 setcolorder(tab_comp, c("level", "Total",
                    as.vector(rbind(paste0("N_", regions),
-                                   paste0("rowpct_", regions)))))
+                                   paste0("rowpct_", regions),
+                                   paste0("colpct_", regions)))))
 
-tab_region_value_comp <- rbind(tab, tab_comp)
+tab_region_value_comp <- rbind(tab_reg, tab_comp)
 setcolorder(tab_region_value_comp, c("level", "Total"))
 print(
   xtable(tab_region_value_comp),
