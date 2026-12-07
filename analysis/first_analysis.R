@@ -226,11 +226,11 @@ fit[, .(
 ), keyby = gender]
 
 fit[, eth_grp := fcase(
-  ethnicity %in% c("A", "B", "C"), "White",
-  ethnicity %in% c("D", "E", "F", "G"), "Mixed",
-  ethnicity %in% c("H", "J", "K", "L"), "Asian",
-  ethnicity %in% c("M", "N", "P"), "Black",
-  ethnicity %in% c("R", "S", "Z"), "Others",
+  ethnicity_sus %in% c("A", "B", "C"), "White",
+  ethnicity_sus %in% c("D", "E", "F", "G"), "Mixed",
+  ethnicity_sus %in% c("H", "J", "K", "L"), "Asian",
+  ethnicity_sus %in% c("M", "N", "P"), "Black",
+  ethnicity_sus %in% c("R", "S", "Z"), "Others",
   default = NA_character_
 )]
 
