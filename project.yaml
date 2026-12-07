@@ -13,6 +13,7 @@ actions:
     outputs:
       moderately_sensitive:
         fitn: output/fitn.png
+        fitn20: output/fitn20.png
         fitp: output/fitp.png
         fit2_all: output/tbl1_no_indeterminate_gender.html
         fit2_zero_all: output/tbl1_no_indeterminate_gender_value_zero.html

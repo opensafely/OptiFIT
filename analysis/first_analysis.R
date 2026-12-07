@@ -89,7 +89,8 @@ fit[, fit_cat := fcase(
   index_fit_value == 10, "10.00",
   index_fit_value > 10 & index_fit_value < 11, "10.01-10.99",
   index_fit_value >= 11 & index_fit_value < 20, "11.00-19.99",
-  index_fit_value >= 20 & index_fit_value < 40, "20.00-39.99",
+  index_fit_value == 20, "20.00",
+  index_fit_value > 20 & index_fit_value < 40, "20.01-39.99",
   index_fit_value >= 40 & index_fit_value < 100, "40.00-99.99",
   index_fit_value == 100, "100.00",
   index_fit_value > 100 & index_fit_value < 200, "100.01-199.99",
@@ -127,7 +128,8 @@ fit[, fit_cat := factor(
     "10.00",
     "10.01-10.99",
     "11.00-19.99",
-    "20.00-39.99",
+    "20.00",
+    "20.01-39.99",
     "40.00-99.99",
     "100.00",
     "100.01-199.99",
@@ -175,6 +177,34 @@ fitn <- ggplot(plot.n, aes(x = index_fit_value, y = N)) +
   dpi = 300
 )
 print(fitn)
+
+## For value FIT <=20
+plot.n20 <- fit[index_fit_value <=200, .N, keyby=index_fit_value]
+fitn20 <- ggplot(plot.n20, aes(x = index_fit_value, y = N)) +
+  geom_line() +
+  geom_point() +
+  geom_text(
+    data = plot.n20[index_fit_value <= 20 & index_fit_value %% 1 == 0],  # only integers
+    aes(label = N),
+    vjust = -0.5
+  ) +
+  scale_x_continuous(
+    breaks = -1:20,
+    limits = c(-1, 20)
+  ) +
+  labs(
+    x = "FIT value (µgHb/g)",
+    y = "Number of FIT"
+  ) +
+  theme_bw()
+ggsave(
+  filename = "output/fitn20.png",
+  plot = fitn20,
+  width = 16,
+  height = 6,
+  dpi = 300
+)
+print(fitn20)
 
 plot.p <- fit[index_fit_value >= 10, .(
   N = .N
