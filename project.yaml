@@ -69,3 +69,6 @@ actions:
    outputs:
      moderately_sensitive:
        fit2_test: output/tbl1_test_cohort.html
+       tab_N: output/tbl_test_cohort_valueonly.html
+       tab_row: output/tbl_test_cohort_rowpct.html
+       tab_col: output/tbl_test_cohort_colpct.html

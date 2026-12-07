@@ -142,6 +142,14 @@ fit <- fit[gender != "I"]
 # otherwise everything else, take the value
 
 fit[, .N, keyby=fit_comparator]
+fit[, comp_grp := factor(
+  fcase(
+    fit_comparator %in% c("<", "<="), "less",
+    fit_comparator %in% c(">", ">="), "more",
+    fit_comparator %in% c("=", "~"),  "equal"
+  ),
+  levels = c("less", "more", "equal")
+)]
 
 fit[, value := index_fit_value]
 fit[(fit_comparator == "<" | fit_comparator == "<=") & index_fit_value == 10, value := 9.99]
@@ -189,3 +197,88 @@ print(
   include.rownames = FALSE,
   file = "output/tbl1_test_cohort.html"
 )
+
+
+## fit_cat by region
+reg <- fit2[, .N, keyby = .(fit_cat, region)]
+reg[region == "", region := "missing"]
+reg[, rowpct := round(N / sum(N) * 100, 1), by = fit_cat]
+reg[, colpct := round(N / sum(N) * 100, 1), by = region]  
+reg_wide <- dcast(reg, fit_cat ~ region, value.var = c("N", "rowpct", "colpct"), fill = 0)
+reg_tot <- fit2[, .(Total = .N), keyby = fit_cat]
+reg_tot[, Total_colpct := round(Total / sum(Total) * 100, 1)]
+tab_reg <- merge(reg_tot, reg_wide, by = "fit_cat")
+setnames(tab_reg, "fit_cat", "level")
+
+# put each region's N next to its rowpct
+regions <- unique(reg$region)
+setcolorder(tab_reg, c("level", "Total", "Total_colpct",
+                       as.vector(rbind(paste0("N_", regions),
+                                       paste0("rowpct_", regions),
+                                       paste0("colpct_", regions)))))
+
+## comp_grp by region
+## ---- 2. comp_grp by region ----
+comp <- fit2[, .N, keyby = .(comp_grp, region)]
+comp[region == "", region := "missing"]
+comp[, rowpct := round(N / sum(N) * 100, 1), by = comp_grp]
+comp[, colpct := round(N / sum(N) * 100, 1), by = region] 
+
+comp_wide <- dcast(comp, comp_grp ~ region, value.var = c("N", "rowpct", "colpct"), fill = 0)
+
+comp_tot <- fit2[, .(Total = .N), keyby = comp_grp]
+comp_tot[, Total_colpct := round(Total / sum(Total) * 100, 1)]
+
+tab_comp <- merge(comp_tot, comp_wide, by = "comp_grp")
+setnames(tab_comp, "comp_grp", "level")
+setcolorder(tab_comp, c("level", "Total",
+                        as.vector(rbind(paste0("N_", regions),
+                                        paste0("rowpct_", regions),
+                                        paste0("colpct_", regions)))))
+
+tab_region_value_comp <- rbind(tab_reg, tab_comp)
+setcolorder(tab_region_value_comp, c("level", "Total"))
+print(
+  xtable(tab_region_value_comp),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region.html"
+)
+
+## fit_cat tables
+reg_N   <- tab_reg[, c("level", "Total", paste0("N_",      regions)), with = FALSE]
+reg_row <- tab_reg[, c("level", "Total", paste0("rowpct_", regions)), with = FALSE]
+reg_col <- tab_reg[, c("level", "Total", "Total_colpct", paste0("colpct_", regions)), with = FALSE]
+
+## comp_grp tables
+comp_N   <- tab_comp[, c("level", "Total", paste0("N_",      regions)), with = FALSE]
+comp_row <- tab_comp[, c("level", "Total", paste0("rowpct_", regions)), with = FALSE]
+comp_col <- tab_comp[, c("level", "Total", "Total_colpct", paste0("colpct_", regions)), with = FALSE]
+
+tab_N   <- rbind(reg_N[,   variable := "fit_cat"],   comp_N[,   variable := "comp_grp"])
+tab_row <- rbind(reg_row[, variable := "fit_cat"],   comp_row[, variable := "comp_grp"])
+tab_col <- rbind(reg_col[, variable := "fit_cat"],   comp_col[, variable := "comp_grp"])
+
+setcolorder(tab_N,   "variable")
+setcolorder(tab_row, "variable")
+setcolorder(tab_col, "variable")
+
+print(
+  xtable(tab_N),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_test_cohort_valueonly.html"
+)
+print(
+  xtable(tab_row),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_test_cohort_rowpct.html"
+)
+print(
+  xtable(tab_col),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_test_cohort_colpct.html"
+)
+
