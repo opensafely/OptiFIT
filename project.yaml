@@ -53,3 +53,12 @@ actions:
    outputs:
      moderately_sensitive:
        strat_wide: output/tbl_compare_ethnicity_strategies.html
+
+  analysis_value_among_regions:
+   run: r:v2 analysis/analysis_value_among_regions.R
+   needs: [generate_dataset]
+   outputs:
+     moderately_sensitive:
+       tab_N: output/tbl_value_distribution_among_region_valueonly.html
+       tab_row: output/tbl_value_distribution_among_region_rowpct.html
+       tab_col: output/tbl_value_distribution_among_region_colpct.html
