@@ -7,6 +7,12 @@ actions:
       highly_sensitive:
         dataset: output/dataset.csv.gz
 
+  generate_denominator:
+    run: ehrql:v1 generate-dataset analysis/denominator_definition.py --output output/dataset_denominator.csv.gz
+    outputs:
+      highly_sensitive:
+        dataset: output/dataset_denominator.csv.gz
+
   first_analysis:
     run: r:v2 analysis/first_analysis.R
     needs: [generate_dataset]
