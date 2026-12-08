@@ -5,9 +5,91 @@ library(xtable)
 
 fit <- data.table::fread(here::here("output", "dataset.csv.gz"))
 setkey(fit, patient_id)
+fit[, fit_cat := fcase(
+  index_fit_value == 0, "0.0",
+  index_fit_value > 0 & index_fit_value < 1, "0.0-1.0",
+  index_fit_value == 1, "1.0",
+  index_fit_value > 1 & index_fit_value < 2, "1.0-2.0",
+  index_fit_value == 2, "2.0",
+  index_fit_value > 2 & index_fit_value < 3, "2.0-3.0",
+  index_fit_value == 3, "3.0",
+  index_fit_value > 3 & index_fit_value < 4, "3.0-4.0",
+  index_fit_value == 4, "4.0",
+  index_fit_value > 4 & index_fit_value < 5, "4.0-5.0",
+  index_fit_value == 5, "5.0",
+  index_fit_value > 5 & index_fit_value < 6, "5.0-6.0",
+  index_fit_value == 6, "6.0",
+  index_fit_value > 6 & index_fit_value < 7, "6.0-7.0",
+  index_fit_value == 7, "7.0",
+  index_fit_value > 7 & index_fit_value < 8, "7.0-8.0",
+  index_fit_value == 8, "8.0",
+  index_fit_value > 8 & index_fit_value < 9, "8.0-9.0",
+  index_fit_value == 9, "9.0",
+  index_fit_value > 9 & index_fit_value < 10, "9.0-10.0",
+  index_fit_value == 10, "10.0",
+  index_fit_value > 10 & index_fit_value < 11, "10.0-11.0",
+  index_fit_value >= 11 & index_fit_value < 20, "11.0-20.0",
+  index_fit_value == 20, "20.0",
+  index_fit_value > 20 & index_fit_value < 40, "20.0-40.0",
+  index_fit_value >= 40 & index_fit_value < 100, "40.0-100.0",
+  index_fit_value == 100, "100.0",
+  index_fit_value > 100 & index_fit_value < 200, "100.0-200.0",
+  index_fit_value == 200, "200.0",
+  index_fit_value > 200 & index_fit_value < 300, "200.0-300.0",
+  index_fit_value == 300, "300.0",
+  index_fit_value > 300 & index_fit_value < 400, "300.0-400.0",
+  index_fit_value == 400, "400.0",
+  index_fit_value > 400, ">400.0"
+)]
 
+fit[, fit_cat := factor(
+  fit_cat,
+  levels = c(
+    "0.0",
+    "0.0-1.0",
+    "1.0",
+    "1.0-2.0",
+    "2.0",
+    "2.0-3.0",
+    "3.0",
+    "3.0-4.0",
+    "4.0",
+    "4.0-5.0",
+    "5.0",
+    "5.0-6.0",
+    "6.0",
+    "6.0-7.0",
+    "7.0",
+    "7.0-8.0",
+    "8.0",
+    "8.0-9.0",
+    "9.0",
+    "9.0-10.0",
+    "10.0",
+    "10.0-11.0",
+    "11.0-20.0",
+    "20.0",
+    "20.0-40.0",
+    "40.0-100.0",
+    "100.0",
+    "100.0-200.0",
+    "200.0",
+    "200.0-300.0",
+    "300.0",
+    "300.0-400.0",
+    "400.0",
+    ">400.0"
+  ),
+  ordered = TRUE
+)]
 
-fit <- fit[sex == "male" | sex == "female"]
+fit[, gender := fifelse(
+  sex == "female", "F",
+  fifelse(sex == "male", "M", "I")
+)]
+fit <- fit[gender != "I"]
+#############################################################################################
+
 #manage age, gender and ethnicity
 fit[, age_cat := cut(
   age_at_index_fit,
@@ -15,19 +97,11 @@ fit[, age_cat := cut(
   labels = c("<40", "40-49", "50-59", "60-69", ">=70"),
   right = FALSE
 )]
-fit[, .(
-  n = .N,
-  percentage = round(.N / nrow(fit) * 100, 1)
-), keyby = age_cat]
 
 fit[, gender := fifelse(
   sex == "female", "F",
   fifelse(sex == "male", "M", "I")
 )]
-fit[, .(
-  n = .N,
-  percentage = round(.N / nrow(fit) * 100, 1)
-), keyby = gender]
 
 fit[, eth_grp := fcase(
   ethnicity_sus %in% c("A", "B", "C"), "White",
@@ -40,14 +114,17 @@ fit[, eth_grp := fcase(
 
 fit[, comp_grp := factor(
   fcase(
+    fit_comparator == "", "no comp",
     fit_comparator %in% c("<", "<="), "less",
     fit_comparator %in% c(">", ">="), "more",
     fit_comparator %in% c("=", "~"),  "equal"
   ),
-  levels = c("less", "more", "equal")
+  levels = c("no comp", "less", "more", "equal")
 )]
 
 fit[region == "", region := " Missing"]
+
+#################################################################################################
 
 fit0 <- fit[index_fit_value == 0]
 fit0[region == "", region := "no region"]

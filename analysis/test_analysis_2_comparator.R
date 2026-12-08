@@ -82,7 +82,12 @@ fit[, fit_cat := factor(
   ),
   ordered = TRUE
 )]
-fit <- fit[sex == "male" | sex == "female"]
+fit[, gender := fifelse(
+  sex == "female", "F",
+  fifelse(sex == "male", "M", "I")
+)]
+fit <- fit[gender != "I"]
+######################################################################
 
 fit[, comp_grp := factor(
   fcase(
@@ -108,15 +113,15 @@ a <- merge(a, grp, by = "fit_cat", all.x = TRUE)
 b <- copy(a)
 cols <- setdiff(names(b), "fit_cat")
 b[, (cols) := lapply(.SD, function(x) {
-  round(x / 10) * 10
+  as.integer(round(x / 10) * 10)
 }), .SDcols = cols]
 
 b[, `:=`(
   no_comp_pct = round(`no comp` / total * 100, 1),
   comp_pct  = round(comp_n / total * 100, 1),
-  equal_pct = round(equal / comp_n * 100, 1),
-  less_pct = round(less / comp_n * 100, 1),
-  more_pct = round(more / comp_n * 100, 1)
+  equal_pct = round(equal / total * 100, 1),
+  less_pct = round(less / total * 100, 1),
+  more_pct = round(more / total * 100, 1)
 )]
 
 setcolorder(b, c(
@@ -162,14 +167,14 @@ c <- merge(c, grp, by = "fit_cat", all.x = TRUE)
 d <- copy(c)
 cols <- setdiff(names(d), "fit_cat")
 d[, (cols) := lapply(.SD, function(x) {
-  round(x / 10) * 10
+  as.integer(round(x / 10) * 10)
 }), .SDcols = cols]
 
 d[, `:=`(
   no_comp_pct = round(`no comp` / total * 100, 1),
   comp_pct  = round(comp_n / total * 100, 1),
-  less_pct = round(less / comp_n * 100, 1),
-  more_pct = round(more / comp_n * 100, 1)
+  less_pct = round(less / total * 100, 1),
+  more_pct = round(more / total * 100, 1)
 )]
 
 setcolorder(d, c(
@@ -185,7 +190,8 @@ setcolorder(d, c(
   "more_pct"
 ))
 
-print(xtable(d), type = "html", include.rownames = FALSE,
+print(xtable(d),
+      type = "html", include.rownames = FALSE,
       file = "output/ta2_fitcat_vs_comparator_assume_equal_as_no_comparator.html")
 
 

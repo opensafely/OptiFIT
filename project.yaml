@@ -32,6 +32,14 @@ actions:
       moderately_sensitive:
         b: output/ta2_fitcat_vs_comparator.html
         d: output/ta2_fitcat_vs_comparator_assume_equal_as_no_comparator.html
+  
+  test_analysis_3_value_zero:
+    run: r:v2 analysis/test_analysis_3_value_zero.R
+    needs: [generate_dataset]
+    outputs:
+      moderately_sensitive:
+        tab_zero: output/tbl_zero_value.html
+  
 
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
@@ -46,12 +54,7 @@ actions:
       moderately_sensitive:
         tbl_comp: output/tbl_null.html
   
-  analysis_zero_value:
-    run: r:v2 analysis/analysis_zero_value.R
-    needs: [generate_dataset]
-    outputs:
-      moderately_sensitive:
-        tab_zero: output/tbl_zero_value.html
+
   
   analysis_ethnicity:
    run: r:v2 analysis/analysis_ethnicity.R
