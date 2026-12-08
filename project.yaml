@@ -95,3 +95,9 @@ actions:
        tab_N2: output/tbl_value_distribution_among_region_valueonly_2nozero.html
        tab_row2: output/tbl_value_distribution_among_region_rowpct_2nozero.html
        tab_col2: output/tbl_value_distribution_among_region_colpct_2nozero.html       
+
+  test_analysis_denominator:
+    run: r:v2 analysis/test_analysis_denominator.R
+    needs: [generate_denominator]
+    outputs: 
+      moderately_sensitive: {}
