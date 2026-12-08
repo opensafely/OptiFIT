@@ -62,6 +62,7 @@ actions:
        tab_N: output/tbl_value_distribution_among_region_valueonly.html
        tab_row: output/tbl_value_distribution_among_region_rowpct.html
        tab_col: output/tbl_value_distribution_among_region_colpct.html
+       tab: output/tbl_value_distribution_among_region_2.html
 
   analysis_test_cohort:
    run: r:v2 analysis/analysis_test_cohort.R

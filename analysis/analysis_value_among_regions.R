@@ -5,7 +5,6 @@ library(xtable)
 
 fit <- data.table::fread(here::here("output", "dataset.csv.gz"))
 setkey(fit, patient_id)
-
 fit[, fit_cat := fcase(
   index_fit_value == 0, "0.00",
   index_fit_value > 0 & index_fit_value < 1, "0.01-0.99",
@@ -30,7 +29,8 @@ fit[, fit_cat := fcase(
   index_fit_value == 10, "10.00",
   index_fit_value > 10 & index_fit_value < 11, "10.01-10.99",
   index_fit_value >= 11 & index_fit_value < 20, "11.00-19.99",
-  index_fit_value >= 20 & index_fit_value < 40, "20.00-39.99",
+  index_fit_value == 20, "20.00",
+  index_fit_value > 20 & index_fit_value < 40, "20.01-39.99",
   index_fit_value >= 40 & index_fit_value < 100, "40.00-99.99",
   index_fit_value == 100, "100.00",
   index_fit_value > 100 & index_fit_value < 200, "100.01-199.99",
@@ -68,7 +68,8 @@ fit[, fit_cat := factor(
     "10.00",
     "10.01-10.99",
     "11.00-19.99",
-    "20.00-39.99",
+    "20.00",
+    "20.01-39.99",
     "40.00-99.99",
     "100.00",
     "100.01-199.99",
@@ -186,4 +187,60 @@ print(
   type = "html",
   include.rownames = FALSE,
   file = "output/tbl_value_distribution_among_region_colpct.html"
+)
+
+
+###############################################################################################
+fit2[region == "" | is.na(region), region := "missing"]
+
+vals <- c(1:10, 20, 100, 200, 400)     # the values you listed besides 0
+
+fit2[, row_label := NA_character_]
+
+# value 0: four separate rows
+fit2[index_fit_value == 0 & fit_comparator == "",                row_label := "0: no comparator"]
+fit2[index_fit_value == 0 & fit_comparator %in% c("<", "<="),    row_label := "<0"]
+fit2[index_fit_value == 0 & fit_comparator %in% c("=", "~"),     row_label := "=0"]
+fit2[index_fit_value == 0 & fit_comparator %in% c(">", ">="),    row_label := ">0"]
+
+# all other values: "", "=" and "~" are combined as one "equal" row
+fit2[index_fit_value %in% vals & fit_comparator %in% c("<", "<="),      row_label := paste0("<", index_fit_value)]
+fit2[index_fit_value %in% vals & fit_comparator %in% c("", "=", "~"),   row_label := paste0("=", index_fit_value)]
+fit2[index_fit_value %in% vals & fit_comparator %in% c(">", ">="),      row_label := paste0(">", index_fit_value)]
+
+long <- rbind(
+  fit2[, .(row_label = "Total", region)],            # every patient, labelled "Total"
+  fit2[!is.na(row_label), .(row_label, region)]      # patients with a category label
+)
+cnt <- long[, .N, keyby = .(row_label, region)]
+cnt[, rowpct := round(N / sum(N) * 100, 1), by = row_label]
+cnt[, colpct := round(N / N[row_label == "Total"] * 100, 1), by = region]
+
+tab <- dcast(cnt, row_label ~ region,
+             value.var = c("N", "rowpct", "colpct"), fill = 0)
+
+tot <- cnt[, .(Total = sum(N)), keyby = row_label]
+tot[, Total_colpct := round(Total / Total[row_label == "Total"] * 100, 1)]
+
+tab <- merge(tot, tab, by = "row_label")
+
+regions <- sort(unique(cnt$region))
+
+setcolorder(tab, c("row_label", "Total", "Total_colpct",
+                   as.vector(rbind(paste0("N_",      regions),
+                                   paste0("rowpct_", regions),
+                                   paste0("colpct_", regions)))))
+
+
+lab_order <- c("Total",
+               "0: no comparator", "<0", "=0", ">0",
+               as.vector(rbind(paste0("<", vals), paste0("=", vals), paste0(">", vals))))
+
+tab <- tab[order(match(row_label, lab_order))]
+
+print(
+  xtable(tab),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region_2.html"
 )
