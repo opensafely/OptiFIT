@@ -3,6 +3,8 @@ library(data.table)
 library("ggplot2")
 library(xtable)
 
+#Have removed indeterminate gender in the output
+
 ### Help functions
 median.iqr <- function(x, digits = 0) {
   paste0(round(median(x, na.rm = T), digits = digits),
@@ -33,24 +35,6 @@ n.perc <- function(x, dig = 0) {
 fit <- data.table::fread(here::here("output", "dataset.csv.gz"))
 setkey(fit, patient_id)
 
-
-fit[, .(
-  n = .N,
-  n_missing = sum(is.na(index_fit_value)),
-  mean = mean(index_fit_value, na.rm = TRUE),
-  sd = sd(index_fit_value, na.rm = TRUE),
-  median = median(index_fit_value, na.rm = TRUE),
-  q1 = quantile(index_fit_value, 0.25, na.rm = TRUE),
-  q3 = quantile(index_fit_value, 0.75, na.rm = TRUE),
-  iqr = IQR(index_fit_value, na.rm = TRUE),
-  min = min(index_fit_value, na.rm = TRUE),
-  max = max(index_fit_value, na.rm = TRUE)
-)]
-fit[index_fit_value == 0, .N]
-fit[index_fit_value <10, .N]
-fit[index_fit_value == 10, .N]
-fit[index_fit_value > 400, .N]
-
 #manage fit value
 ## for now, consider value at 10 as 10, but value at 10 with < or <= sign as 9.9
 fit[, adj_value := index_fit_value]
@@ -59,11 +43,6 @@ fit[index_fit_value == 10 & fit_comparator == "<=", adj_value := 9.99]
 fit[index_fit_value == 10, .N, keyby=adj_value]
 
 fit[, fit10 := adj_value >= 10]
-
-fit[, .(
-  n = .N,
-  percentage = round(.N / nrow(fit) * 100, 1)
-), keyby = fit10]
 
 fit[, fit_cat := fcase(
   index_fit_value == 0, "0.00",
@@ -143,11 +122,6 @@ fit[, fit_cat := factor(
   ordered = TRUE
 )]
 
-fit[, .(
-  n = .N,
-  percentage = round(.N / nrow(fit) * 100, 1)
-), keyby = fit_cat]
-
 
 #look at fit values
 plot.n <- fit[index_fit_value <=10, .N, keyby=index_fit_value]
@@ -170,7 +144,7 @@ fitn <- ggplot(plot.n, aes(x = index_fit_value, y = N)) +
   ) +
   theme_bw()
   ggsave(
-  filename = "output/fitn.png",
+  filename = "output/ta1_fit_negative_graph.png",
   plot = fitn,
   width = 8,
   height = 6,
@@ -198,7 +172,7 @@ fitn20 <- ggplot(plot.n20, aes(x = index_fit_value, y = N)) +
   ) +
   theme_bw()
 ggsave(
-  filename = "output/fitn20.png",
+  filename = "output/ta1_fit_under_20_graph.png",
   plot = fitn20,
   width = 16,
   height = 6,
@@ -225,7 +199,7 @@ fitp <- ggplot(plot.p, aes(x = fit_bin, y = N)) +
   ) +
   theme_bw()
 ggsave(
-  filename = "output/fitp.png",
+  filename = "output/ta1_fit_positive_graph.png",
   plot = fitp,
   width = 10,
   height = 6,
@@ -265,28 +239,9 @@ fit[, eth_grp := fcase(
 )]
 
 fit[gender == "I", .N]
-
 fit2 <- fit[gender != "I"]
 
-#look at numbers
-## code
-#fit[, {
-#  n_false <- sum(fit10 == FALSE, na.rm = TRUE)
-#  n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
-#  
-#  .(
-#    overall = .N,
-#    overall_colpct = round(.N / nrow(fit) * 100, 1),
-#    
-#    fitn = n_false,
-#    fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
-#    
-#    fitp = n_true,
-#    fitp_rowpct = round(n_true / (n_false + n_true) * 100, 1)
-#  )
-#}, keyby = index_fit_code]
 
-fit2 <- fit[gender != "I"]
 ##year
 fit2_year <- fit2[, {
   n_false <- sum(fit10 == FALSE, na.rm = TRUE)
@@ -425,31 +380,69 @@ print(
   xtable(fit2_all),
   type = "html",
   include.rownames = FALSE,
-  file = "output/tbl1_no_indeterminate_gender.html"
+  file = "output/ta1_demographic_table.html"
 )
 
+
+#########################################################################################
 #look at zeroes
 fit2_zero <- fit2[index_fit_value == 0]
-fit2_zero_all <- rbindlist(lapply(vars, make_tab, dt = fit2_zero))
-total_zero <- fit2_zero[, {
-  n_false <- sum(fit10 == FALSE, na.rm = TRUE)
-  n_true  <- sum(fit10 == TRUE,  na.rm = TRUE)
-  .(variable = "Total", level = "", overall = .N, overall_colpct = 100,
-    fitn = n_false, fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
-    fitp = n_true,  fitp_rowpct = round(n_true  / (n_false + n_true) * 100, 1))
+
+make_tab_zero <- function(dt, var) {
+  dt[, {
+    n_zero <- sum(index_fit_value == 0, na.rm = TRUE)
+    
+    .(
+      overall        = .N,
+      overall_colpct = round(.N / nrow(dt) * 100, 1),
+      zero           = n_zero,
+      zero_rowpct    = round(n_zero / .N * 100, 1)
+    )
+  }, keyby = var][
+    , `:=`(variable = var, level = as.character(get(var)))
+  ][
+    , zero_colpct := round(zero / sum(zero) * 100, 1)
+  ][
+    , .(variable, level, overall, overall_colpct,
+        zero, zero_rowpct, zero_colpct)
+  ]
+}
+
+vars <- c("index_fit_year", "gender", "age_cat",
+          "region", "eth_grp", "imd_quintile")
+
+fit2_zero_all <- rbindlist(
+  lapply(vars, make_tab_zero, dt = fit2)
+)
+
+total_zero <- fit2[, {
+  n_zero <- sum(index_fit_value == 0, na.rm = TRUE)
+  
+  .(
+    variable = "Total",
+    level = "",
+    overall = .N,
+    overall_colpct = 100,
+    zero = n_zero,
+    zero_rowpct = round(n_zero / .N * 100, 1),
+    zero_colpct = 100
+  )
 }]
 
-fit2_zero_all <- rbindlist(list(total_zero, fit2_zero_all))
+fit2_zero_all <- rbindlist(
+  list(total_zero, fit2_zero_all)
+)
+
 fit2_zero_all
 print(
   xtable(fit2_zero_all),
   type = "html",
   include.rownames = FALSE,
-  file = "output/tbl1_no_indeterminate_gender_value_zero.html"
+  file = "output/ta1_demographic_table_only_zero.html"
 )
 
-
-#no zeroes
+#################################################################################
+#all non-zeroes
 fit2_nozero <- fit2[index_fit_value != 0]
 fit2_nozero_all <- rbindlist(lapply(vars, make_tab, dt = fit2_nozero))
 total_nozero <- fit2_nozero[, {
@@ -466,7 +459,24 @@ print(
   xtable(fit2_nozero_all),
   type = "html",
   include.rownames = FALSE,
-  file = "output/tbl1_no_indeterminate_gender_value_nozero.html"
+  file = "output/ta1_demographic_table_without_zero.html"
 )
 
+fit[index_fit_value >=10 & index_fit_value <=11, .N, keyby=index_fit_value]
 
+fit[, .(
+  n = .N,
+  n_missing = sum(is.na(index_fit_value)),
+  mean = mean(index_fit_value, na.rm = TRUE),
+  sd = sd(index_fit_value, na.rm = TRUE),
+  median = median(index_fit_value, na.rm = TRUE),
+  q1 = quantile(index_fit_value, 0.25, na.rm = TRUE),
+  q3 = quantile(index_fit_value, 0.75, na.rm = TRUE),
+  iqr = IQR(index_fit_value, na.rm = TRUE),
+  min = min(index_fit_value, na.rm = TRUE),
+  max = max(index_fit_value, na.rm = TRUE)
+)]
+fit[index_fit_value == 0, .N]
+fit[index_fit_value <10, .N]
+fit[index_fit_value == 10, .N]
+fit[index_fit_value > 400, .N]
