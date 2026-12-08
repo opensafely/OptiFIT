@@ -79,3 +79,10 @@ actions:
    outputs:
      moderately_sensitive:
        tab: output/tbl_value_distribution_among_region.html
+       tab_N: output/tbl_value_distribution_among_region_valueonly_2.html
+       tab_row: output/tbl_value_distribution_among_region_rowpct_2.html
+       tab_col: output/tbl_value_distribution_among_region_colpct_2.html
+       tab2: output/tbl_value_distribution_among_region_no_zero.html
+       tab_N2: output/tbl_value_distribution_among_region_valueonly_2nozero.html
+       tab_row2: output/tbl_value_distribution_among_region_rowpct_2nozero.html
+       tab_col2: output/tbl_value_distribution_among_region_colpct_2nozero.html       

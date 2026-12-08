@@ -148,3 +148,114 @@ print(
   include.rownames = FALSE,
   file = "output/tbl_value_distribution_among_region.html"
 )
+
+tab_N   <- tab[, c("row_label", "Total",                  paste0("N_",      regions)), with = FALSE]
+tab_row <- tab[, c("row_label",                           paste0("rowpct_", regions)), with = FALSE]
+tab_col <- tab[, c("row_label", "Total_colpct",           paste0("colpct_", regions)), with = FALSE]
+
+# give every table a column called Total that shows that table's own measure
+tab_row[, Total := 100]                      # row % always adds to 100 across regions
+setnames(tab_col, "Total_colpct", "Total")   # column % for the Total column
+
+setcolorder(tab_row, c("row_label", "Total"))
+setcolorder(tab_col, c("row_label", "Total"))
+
+setnames(tab_N,   sub("^N_",      "", names(tab_N)))
+setnames(tab_row, sub("^rowpct_", "", names(tab_row)))
+setnames(tab_col, sub("^colpct_", "", names(tab_col)))
+
+print(
+  xtable(tab_N),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region_valueonly_2.html"
+)
+print(
+  xtable(tab_row),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region_rowpct_2.html"
+)
+print(
+  xtable(tab_col),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region_colpct_2.html"
+)
+
+
+
+################################################################################################################
+fit3 <- fit2[!(index_fit_value == 0 & fit_comparator == "")]
+
+long2 <- rbind(
+  fit3[, .(row_label = "Total", region)],            # every patient, labelled "Total"
+  fit3[!is.na(row_label), .(row_label, region)]      # patients with a category label
+)
+cnt2 <- long2[, .N, keyby = .(row_label, region)]
+cnt2[, rowpct := round(N / sum(N) * 100, 1), by = row_label]
+cnt2[, colpct := round(N / N[row_label == "Total"] * 100, 1), by = region]
+
+tab2 <- dcast(cnt2, row_label ~ region,
+             value.var = c("N", "rowpct", "colpct"), fill = 0)
+
+tot2 <- cnt2[, .(Total = sum(N)), keyby = row_label]
+tot2[, Total_colpct := round(Total / Total[row_label == "Total"] * 100, 1)]
+
+tab2 <- merge(tot2, tab2, by = "row_label")
+
+regions2 <- sort(unique(cnt2$region))
+
+setcolorder(tab2, c("row_label", "Total", "Total_colpct",
+                   as.vector(rbind(paste0("N_",      regions2),
+                                   paste0("rowpct_", regions2),
+                                   paste0("colpct_", regions2)))))
+
+
+lab_order <- c("Total",
+               "0: no comparator", "<0", "=0", ">0",
+               as.vector(rbind(paste0("<", vals), paste0("=", vals), paste0(">", vals))))
+
+tab2 <- tab2[order(match(row_label, lab_order))]
+
+print(
+  xtable(tab2),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region_no_zero.html"
+)
+
+tab_N2   <- tab2[, c("row_label", "Total",                  paste0("N_",      regions2)), with = FALSE]
+tab_row2 <- tab2[, c("row_label",                           paste0("rowpct_", regions2)), with = FALSE]
+tab_col2 <- tab2[, c("row_label", "Total_colpct",           paste0("colpct_", regions2)), with = FALSE]
+
+# give every table a column called Total that shows that table's own measure
+tab_row2[, Total := 100]                      # row % always adds to 100 across regions
+setnames(tab_col2, "Total_colpct", "Total")   # column % for the Total column
+
+setcolorder(tab_row2, c("row_label", "Total"))
+setcolorder(tab_col2, c("row_label", "Total"))
+
+setnames(tab_N2,   sub("^N_",      "", names(tab_N2)))
+setnames(tab_row2, sub("^rowpct_", "", names(tab_row2)))
+setnames(tab_col2, sub("^colpct_", "", names(tab_col2)))
+
+print(
+  xtable(tab_N2),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region_valueonly_2nozero.html"
+)
+print(
+  xtable(tab_row2),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region_rowpct_2nozero.html"
+)
+print(
+  xtable(tab_col2),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/tbl_value_distribution_among_region_colpct_2nozero.html"
+)
+
