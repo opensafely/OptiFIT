@@ -38,7 +38,7 @@ actions:
     needs: [generate_dataset]
     outputs:
       moderately_sensitive:
-        tab_zero: output/tbl_zero_value.html
+        tab_zero: output/ta3_region_vs_year_and_comparator.html
   
 
   generate_dataset_value_null:
