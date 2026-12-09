@@ -203,3 +203,4 @@ print(
   include.rownames = FALSE,
   file = "output/ta5_denominator_by_year.html"
 )
+

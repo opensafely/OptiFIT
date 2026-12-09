@@ -1,0 +1,207 @@
+# load libraries
+library(data.table)
+library("ggplot2")
+library(xtable)
+
+fit <- data.table::fread(here::here("output", "dataset.csv.gz"))
+setkey(fit, patient_id)
+fit[, fit_cat := fcase(
+  index_fit_value == 0, "0.0",
+  index_fit_value > 0 & index_fit_value < 1, "0.0-1.0",
+  index_fit_value == 1, "1.0",
+  index_fit_value > 1 & index_fit_value < 2, "1.0-2.0",
+  index_fit_value == 2, "2.0",
+  index_fit_value > 2 & index_fit_value < 3, "2.0-3.0",
+  index_fit_value == 3, "3.0",
+  index_fit_value > 3 & index_fit_value < 4, "3.0-4.0",
+  index_fit_value == 4, "4.0",
+  index_fit_value > 4 & index_fit_value < 5, "4.0-5.0",
+  index_fit_value == 5, "5.0",
+  index_fit_value > 5 & index_fit_value < 6, "5.0-6.0",
+  index_fit_value == 6, "6.0",
+  index_fit_value > 6 & index_fit_value < 7, "6.0-7.0",
+  index_fit_value == 7, "7.0",
+  index_fit_value > 7 & index_fit_value < 8, "7.0-8.0",
+  index_fit_value == 8, "8.0",
+  index_fit_value > 8 & index_fit_value < 9, "8.0-9.0",
+  index_fit_value == 9, "9.0",
+  index_fit_value > 9 & index_fit_value < 10, "9.0-10.0",
+  index_fit_value == 10, "10.0",
+  index_fit_value > 10 & index_fit_value < 11, "10.0-11.0",
+  index_fit_value >= 11 & index_fit_value < 20, "11.0-20.0",
+  index_fit_value == 20, "20.0",
+  index_fit_value > 20 & index_fit_value < 40, "20.0-40.0",
+  index_fit_value >= 40 & index_fit_value < 100, "40.0-100.0",
+  index_fit_value == 100, "100.0",
+  index_fit_value > 100 & index_fit_value < 200, "100.0-200.0",
+  index_fit_value == 200, "200.0",
+  index_fit_value > 200 & index_fit_value < 300, "200.0-300.0",
+  index_fit_value == 300, "300.0",
+  index_fit_value > 300 & index_fit_value < 400, "300.0-400.0",
+  index_fit_value == 400, "400.0",
+  index_fit_value > 400, ">400.0"
+)]
+
+fit[, fit_cat := factor(
+  fit_cat,
+  levels = c(
+    "0.0",
+    "0.0-1.0",
+    "1.0",
+    "1.0-2.0",
+    "2.0",
+    "2.0-3.0",
+    "3.0",
+    "3.0-4.0",
+    "4.0",
+    "4.0-5.0",
+    "5.0",
+    "5.0-6.0",
+    "6.0",
+    "6.0-7.0",
+    "7.0",
+    "7.0-8.0",
+    "8.0",
+    "8.0-9.0",
+    "9.0",
+    "9.0-10.0",
+    "10.0",
+    "10.0-11.0",
+    "11.0-20.0",
+    "20.0",
+    "20.0-40.0",
+    "40.0-100.0",
+    "100.0",
+    "100.0-200.0",
+    "200.0",
+    "200.0-300.0",
+    "300.0",
+    "300.0-400.0",
+    "400.0",
+    ">400.0"
+  ),
+  ordered = TRUE
+)]
+
+fit[, gender := factor(
+  fifelse(
+    sex == "female", "F",
+    fifelse(sex == "male", "M", "I")
+  ),
+  levels = c("F", "M", "I")
+)]
+
+fit[, age_cat := cut(
+  age_at_index_fit,
+  breaks = c(0, 40, 50, 60, 70, Inf),
+  labels = c("<40", "40-49", "50-59", "60-69", ">=70"),
+  right = FALSE
+)]
+
+
+fit[, eth_sus := match(
+  eth_sus,
+  c("A", "B", "C", "D", "E", "F", "G", "H",
+    "J", "K", "L", "M", "N", "P", "R", "S")
+)]
+
+
+fit[, eth_sus5 := fcase(
+  eth_sus %in% c(1, 2, 3), "White",
+  eth_sus %in% c(4, 5, 6, 7), "Mixed",
+  eth_sus %in% c(8, 9, 10, 11), "Asian",
+  eth_sus %in% c(12, 13, 14), "Black",
+  eth_sus %in% c(15, 16), "Others",
+  default = NA_character_
+)]
+
+fit[, eth_gp5 := fcase(
+  eth_gp %in% c(1, 2, 3), "White",
+  eth_gp %in% c(4, 5, 6, 7), "Mixed",
+  eth_gp %in% c(8, 9, 10, 11), "Asian",
+  eth_gp %in% c(12, 13, 14), "Black",
+  eth_gp %in% c(15, 16), "Others",
+  default = NA_character_
+)]
+
+fit[, eth_grp := factor(
+  fcoalesce(eth_gp5, eth_sus5),
+  levels = c("White", "Mixed", "Asian", "Black", "Others")
+)]
+
+fit[, comp_grp := factor(
+  fcase(
+    fit_comparator %in% c("<", "<="), "less",
+    fit_comparator %in% c(">", ">="), "more",
+    fit_comparator %in% c("=", "~"),  "equal"
+  ),
+  levels = c("less", "more", "equal")
+)]
+
+fit[region == "", region := NA_character_]
+fit[, region := factor(region)]
+
+fit[, .N, keyby = sex]
+fit <- fit[gender != "I"]
+
+fwrite(
+  fit,
+  "output/managed_data_1.csv.gz"
+)
+
+
+
+# Total
+total <- fit[, .N, by = index_fit_year]
+total[, variable := "Total"]
+
+total <- dcast(
+  total,
+  variable ~ index_fit_year,
+  value.var = "N"
+)
+
+# Gender
+gender <- fit[, .N, by = .(gender, index_fit_year)]
+gender <- dcast(gender, gender ~ index_fit_year,
+                value.var = "N", fill = 0)
+
+# Age
+age <- fit[, .N, by = .(age_cat, index_fit_year)]
+age <- dcast(age, age_cat ~ index_fit_year,
+             value.var = "N", fill = 0)
+
+# Ethnicity
+ethnicity <- fit[, .N, by = .(eth_grp, index_fit_year)]
+ethnicity <- dcast(ethnicity, eth_grp ~ index_fit_year,
+                   value.var = "N", fill = 0)
+
+# Comparator
+comp <- fit[, .N, by = .(comp_grp, index_fit_year)]
+comp <- dcast(comp, comp_grp ~ index_fit_year,
+              value.var = "N", fill = 0)
+
+# Region
+region <- fit[, .N, by = .(region, index_fit_year)]
+region <- dcast(region, region ~ index_fit_year,
+                value.var = "N", fill = 0)
+
+# Combine tables
+table <- list(total, gender, age, ethnicity, comp, region)
+
+# Rename first column to variable
+table <- lapply(table, function(x) {
+  setnames(x, 1, "variable")
+  x
+})
+
+# Bind tables together
+final_table <- rbindlist(table, use.names = TRUE, fill = TRUE)
+
+# Export HTML
+print(
+  xtable(final_table),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/ta6_fit_by_year.html"
+)

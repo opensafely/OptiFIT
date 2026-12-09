@@ -110,7 +110,7 @@ fit[, eth_sus := match(
 )]
 
 
-fit[, eth_grp := fcase(
+fit[, eth_sus5 := fcase(
   eth_sus %in% c(1, 2, 3), "White",
   eth_sus %in% c(4, 5, 6, 7), "Mixed",
   eth_sus %in% c(8, 9, 10, 11), "Asian",

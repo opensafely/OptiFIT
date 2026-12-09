@@ -55,6 +55,15 @@ actions:
       moderately_sensitive:
         final_table: output/ta5_denominator_by_year.html
 
+  test_analysis_6_fit_cohort_management:
+    run: r:v2 analysis/test_analysis_6_fit_cohort_management.R
+    needs: [generate_denominator]
+    outputs: 
+      highly_sensitive:
+        dataset: output/managed_data_1.csv.gz
+      moderately_sensitive:
+        final_table: output/ta6_fit_by_year.html
+
 
 
 
