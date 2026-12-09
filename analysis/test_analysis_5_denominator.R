@@ -239,6 +239,7 @@ print(
   include.rownames = FALSE,
   file = "output/ta5_denominator_by_year.html"
 )
+fwrite(final_table, "output/ta5_denominator_by_year.csv")
 saveRDS(final_table, "output/ta5_denominator_by_year.rds")
 
 

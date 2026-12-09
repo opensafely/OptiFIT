@@ -52,18 +52,21 @@ actions:
     run: r:v2 analysis/test_analysis_5_denominator.R
     needs: [generate_denominator]
     outputs: 
+      highly_sensitive:
+        final_table_rds: output/ta5_denominator_by_year.rds
       moderately_sensitive:
         final_table_html: output/ta5_denominator_by_year.html
-        final_table_rds: output/ta5_denominator_by_year.rds
+        final_table_csv: output/ta5_denominator_by_year.csv
 
   test_analysis_6_fit_cohort_management:
     run: r:v2 analysis/test_analysis_6_fit_cohort_management.R
     needs: [generate_dataset, test_analysis_5_denominator]
     outputs: 
       highly_sensitive:
-        dataset: output/managed_data_1.csv.gz
+        dataset: output/managed_data_1.rds
       moderately_sensitive:
         final_table: output/ta6_fit_by_year.html
+        final_combined: output/ta6_fit_and_denominator_by_year.html
         
 
 

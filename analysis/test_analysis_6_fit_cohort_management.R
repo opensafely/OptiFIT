@@ -262,6 +262,18 @@ print(
 )
 rm(list = setdiff(ls(), c("fit", "final_table")))
 
-
-den_tab <- fread("output/ta5_denominator_by_year.csv")
+den_tab <- readRDS("output/ta5_denominator_by_year.rds")
 identical(final_table$variable, den_tab$variable)
+
+final_combined <- cbind(
+  den_tab,
+  empty_col = "",
+  final_table
+)
+# Export HTML
+print(
+  xtable(final_combined),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/ta6_fit_and_denominator_by_year.html"
+)
