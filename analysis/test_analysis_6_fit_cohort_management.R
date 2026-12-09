@@ -150,6 +150,8 @@ fwrite(
   "output/managed_data_1.csv.gz"
 )
 
+#fit <- fread("output/managed_data_1.csv.gz")
+
 # Total
 total <- fit[, .N, by = index_fit_year]
 total[, variable := "Total"]
@@ -159,58 +161,76 @@ total <- dcast(
   variable ~ index_fit_year,
   value.var = "N"
 )
+total[, rowtotal := rowSums(.SD), .SDcols = -1]
+setcolorder(total, c("variable", "rowtotal", setdiff(names(total), c("variable", "rowtotal"))))
 
+# Overall cohort total
+overall_total <- sum(unlist(total[, -1]))
+
+# Column percentage function
 add_pct <- function(dt) {
   dt <- copy(dt)
   first_col <- names(dt)[1]
-  
+  # Row total percentage
+  dt[, rowtotal_pct := round(rowtotal / overall_total * 100, 1)]
+  # Yearly column percentages
   for (y in names(total)[-1]) {
     dt[, paste0(y, "_pct") := round(
       get(y) / total[[y]][1] * 100,
       1
     )]
   }
-  
+  # Arrange columns
   year_cols <- as.vector(sapply(names(total)[-1], function(y) {
     c(y, paste0(y, "_pct"))
   }))
-  
-  setcolorder(dt, c(first_col, year_cols))
-  
+  setcolorder(dt, c(first_col, "rowtotal", "rowtotal_pct", year_cols))
   dt
 }
-
 
 # Gender
 gender <- fit[, .N, by = .(gender, index_fit_year)]
 gender <- dcast(gender, gender ~ index_fit_year,
                 value.var = "N", fill = 0)
+gender[, rowtotal := rowSums(.SD), .SDcols = -1]
+setcolorder(gender, c("gender", "rowtotal", setdiff(names(gender), c("gender", "rowtotal"))))
 
 # Age
 age <- fit[, .N, by = .(age_cat, index_fit_year)]
 age <- dcast(age, age_cat ~ index_fit_year,
              value.var = "N", fill = 0)
+age[, rowtotal := rowSums(.SD), .SDcols = -1]
+setcolorder(age, c("age_cat", "rowtotal", setdiff(names(age), c("age_cat", "rowtotal"))))
 
 # Ethnicity
 ethnicity <- fit[, .N, by = .(eth_grp, index_fit_year)]
 ethnicity <- dcast(ethnicity, eth_grp ~ index_fit_year,
                    value.var = "N", fill = 0)
+ethnicity[, rowtotal := rowSums(.SD), .SDcols = -1]
+setcolorder(ethnicity, c("eth_grp", "rowtotal", setdiff(names(ethnicity), c("eth_grp", "rowtotal"))))
 
 # Comparator
 comp <- fit[, .N, by = .(comp_grp, index_fit_year)]
 comp <- dcast(comp, comp_grp ~ index_fit_year,
               value.var = "N", fill = 0)
+comp[, rowtotal := rowSums(.SD), .SDcols = -1]
+setcolorder(comp, c("comp_grp", "rowtotal", setdiff(names(comp), c("comp_grp", "rowtotal"))))
 
 # Region
 region <- fit[, .N, by = .(region, index_fit_year)]
 region <- dcast(region, region ~ index_fit_year,
                 value.var = "N", fill = 0)
+region[, rowtotal := rowSums(.SD), .SDcols = -1]
+setcolorder(region, c("region", "rowtotal", setdiff(names(region), c("region", "rowtotal"))))
 
 # IMD
 imd <- fit[, .N, by = .(imd_quintile, index_fit_year)]
 imd <- dcast(imd, imd_quintile ~ index_fit_year,
              value.var = "N", fill = 0)
+imd[, rowtotal := rowSums(.SD), .SDcols = -1]
+setcolorder(imd, c("imd_quintile", "rowtotal", setdiff(names(imd), c("imd_quintile", "rowtotal"))))
 
+#column percentages
 gender <- add_pct(gender)
 age <- add_pct(age)
 ethnicity <- add_pct(ethnicity)
@@ -233,7 +253,7 @@ final_table <- rbindlist(table, use.names = TRUE, fill = TRUE)
 year_cols <- as.vector(sapply(2019:2024, function(y) {
   c(as.character(y), paste0(y, "_pct"))
 }))
-setcolorder(final_table, c("variable", year_cols))
+setcolorder(final_table, c("variable", "rowtotal", "rowtotal_pct", year_cols))
 rm(year_cols)
 
 # Export HTML
@@ -243,3 +263,5 @@ print(
   include.rownames = FALSE,
   file = "output/ta6_fit_by_year.html"
 )
+
+den_tab <- fread("output/ta5_denominator_by_year.csv")

@@ -28,27 +28,29 @@ year <- den[, .(
   `2023` = sum(denom_2023 == TRUE, na.rm = TRUE),
   `2024` = sum(denom_2024 == TRUE, na.rm = TRUE)
 )]
+year[, rowtotal := rowSums(.SD), .SDcols = -1]
 year[, total := "Total"]
-setcolorder(year, c("total", setdiff(names(year), "total")))
+setcolorder(year, c("total", "rowtotal", setdiff(names(year), c("total", "rowtotal"))))
 
 # Function to add column percentages
 add_pct <- function(dt, variable) {
   dt <- copy(dt)
-  
+  # Row total
+  dt[, rowtotal := rowSums(.SD), .SDcols = -1]
+  # Row total percentage
+  dt[, rowtotal_pct := round(rowtotal / sum(rowtotal) * 100, 1)]
+  # Yearly column percentages 
   for (y in 2019:2024) {
     dt[, paste0(y, "_pct") := round(
       get(as.character(y)) / year[[as.character(y)]][1] * 100,
       1
     )]
   }
-  
-  setcolorder(dt, c(
-    variable,
-    as.vector(sapply(2019:2024, function(y) {
-      c(as.character(y), paste0(y, "_pct"))
-    }))
-  ))
-  
+  # Column order
+  year_cols <- as.vector(sapply(2019:2024, function(y) {
+    c(as.character(y), paste0(y, "_pct"))
+  })) 
+  setcolorder(dt, c(variable, "rowtotal", "rowtotal_pct", year_cols))
   dt
 }
 
@@ -228,7 +230,7 @@ final_table <- rbindlist(table, use.names = TRUE, fill = TRUE)
 year_cols <- as.vector(sapply(2019:2024, function(y) {
   c(as.character(y), paste0(y, "_pct"))
 }))
-setcolorder(final_table, c("variable", year_cols))
+setcolorder(final_table, c("variable", "rowtotal", "rowtotal_pct", year_cols))
 rm(year_cols)
 
 print(
