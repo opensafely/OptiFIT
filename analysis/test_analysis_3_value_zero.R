@@ -144,13 +144,15 @@ total <- data.table(
 
 # Counts by index FIT year
 year <- fit[, .(n = .N),
-                by = .(variable = "Year",
-                       level = as.character(index_fit_year))]
+            by = .(level = as.character(index_fit_year))]
+
+year[, variable := "Year"]
 
 # Counts by comparator group
 comp <- fit[, .(n = .N),
-                by = .(variable = "Comparator",
-                       level = as.character(comp_grp))]
+            by = .(level = as.character(comp_grp))]
+
+comp[, variable := "Comparator"]
 
 # Combine rows
 tab <- rbindlist(list(total, year, comp))
