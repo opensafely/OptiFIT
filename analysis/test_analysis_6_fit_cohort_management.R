@@ -140,6 +140,7 @@ fit[, comp_grp := factor(
 
 fit[region == "", region := NA_character_]
 fit[, region := factor(region)]
+fit[, imd_quintile := factor(imd_quintile)]
 
 fit[, .N, keyby = sex]
 fit <- fit[gender != "I"]
@@ -158,6 +159,27 @@ total <- dcast(
   variable ~ index_fit_year,
   value.var = "N"
 )
+
+add_pct <- function(dt) {
+  dt <- copy(dt)
+  first_col <- names(dt)[1]
+  
+  for (y in names(total)[-1]) {
+    dt[, paste0(y, "_pct") := round(
+      get(y) / total[[y]][1] * 100,
+      1
+    )]
+  }
+  
+  year_cols <- as.vector(sapply(names(total)[-1], function(y) {
+    c(y, paste0(y, "_pct"))
+  }))
+  
+  setcolorder(dt, c(first_col, year_cols))
+  
+  dt
+}
+
 
 # Gender
 gender <- fit[, .N, by = .(gender, index_fit_year)]
@@ -184,8 +206,21 @@ region <- fit[, .N, by = .(region, index_fit_year)]
 region <- dcast(region, region ~ index_fit_year,
                 value.var = "N", fill = 0)
 
+# IMD
+imd <- fit[, .N, by = .(imd_quintile, index_fit_year)]
+imd <- dcast(imd, imd_quintile ~ index_fit_year,
+             value.var = "N", fill = 0)
+
+gender <- add_pct(gender)
+age <- add_pct(age)
+ethnicity <- add_pct(ethnicity)
+region <- add_pct(region)
+imd <- add_pct(imd)
+comp <- add_pct(comp)
+
+
 # Combine tables
-table <- list(total, gender, age, ethnicity, comp, region)
+table <- list(total, gender, age, ethnicity, imd, region)
 
 # Rename first column to variable
 table <- lapply(table, function(x) {
@@ -195,6 +230,11 @@ table <- lapply(table, function(x) {
 
 # Bind tables together
 final_table <- rbindlist(table, use.names = TRUE, fill = TRUE)
+year_cols <- as.vector(sapply(2019:2024, function(y) {
+  c(as.character(y), paste0(y, "_pct"))
+}))
+setcolorder(final_table, c("variable", year_cols))
+rm(year_cols)
 
 # Export HTML
 print(

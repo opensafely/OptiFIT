@@ -9,19 +9,16 @@ den[, (cols) := lapply(.SD, factor,
                        levels = c("F", "T"),
                        labels = c("FALSE", "TRUE")),
     .SDcols = cols]
-
-den[, gender := fifelse(
-  sex == "female", "F",
-  fifelse(sex == "male", "M", "I")
+rm(cols)
+den[, gender := factor(
+  fifelse(
+    sex == "female", "F",
+    fifelse(sex == "male", "M", "I")
+  ),
+  levels = c("F", "M", "I")
 )]
+den[, .N, keyby=sex]
 den <- den[gender != "I"]
-
-den[denom_2019 == TRUE, .N]
-den[denom_2020 == TRUE, .N]
-den[denom_2021 == TRUE, .N]
-den[denom_2022 == TRUE, .N]
-den[denom_2023 == TRUE, .N]
-den[denom_2024 == TRUE, .N]
 
 year <- den[, .(
   `2019` = sum(denom_2019 == TRUE, na.rm = TRUE),
@@ -33,6 +30,27 @@ year <- den[, .(
 )]
 year[, total := "Total"]
 setcolorder(year, c("total", setdiff(names(year), "total")))
+
+# Function to add column percentages
+add_pct <- function(dt, variable) {
+  dt <- copy(dt)
+  
+  for (y in 2019:2024) {
+    dt[, paste0(y, "_pct") := round(
+      get(as.character(y)) / year[[as.character(y)]][1] * 100,
+      1
+    )]
+  }
+  
+  setcolorder(dt, c(
+    variable,
+    as.vector(sapply(2019:2024, function(y) {
+      c(as.character(y), paste0(y, "_pct"))
+    }))
+  ))
+  
+  dt
+}
 
 gender <- den[, .(
   `2019` = sum(denom_2019 == TRUE, na.rm = TRUE),
@@ -47,7 +65,9 @@ gender <- den[, .(
 #region
 region_cols <- paste0("region_", 2019:2024)
 den[, (region_cols) := lapply(.SD, function(x) {
-  fifelse(x == "", "missing", x)
+  x <- as.character(x)
+  x[x == ""] <- NA_character_
+  factor(x)
 }), .SDcols = region_cols]
 r2019 <- den[denom_2019 == TRUE, .N, by = .(region = region_2019)]
 r2019[, year := "2019"]
@@ -164,13 +184,14 @@ eth_combined_cols <- paste0("eth_combined_", 2019:2024)
 
 # Combine GP and SUS ethnicity (GP takes priority)
 den[, (eth_combined_cols) := lapply(seq_along(eth_gp5_cols), function(i) {
-  fcoalesce(get(eth_gp5_cols[i]), get(eth_sus5_cols[i]))
+  factor(
+    fcoalesce(
+      get(eth_gp5_cols[i]),
+      get(eth_sus5_cols[i])
+    ),
+    levels = c("White", "Mixed", "Asian", "Black", "Others")
+  )
 })]
-
-# Replace remaining missing values with "missing"
-den[, (eth_combined_cols) := lapply(.SD, function(x) {
-  fcoalesce(x, "missing")
-}), .SDcols = eth_combined_cols]
 
 ethnicity_long <- rbindlist(lapply(2019:2024, function(y) {
     den[
@@ -188,14 +209,27 @@ ethnicity <- dcast(
 )
 rm(ethnicity_long, eth_combined_cols, eth_gp_cols, eth_gp5_cols, eth_sus_cols, eth_sus5_cols)
 
-table <- list(year, age, gender, region, ethnicity, imd)
+
+gender <- add_pct(gender, "gender")
+age <- add_pct(age, "age_cat")
+ethnicity <- add_pct(ethnicity, "ethnicity")
+imd <- add_pct(imd, "imd")
+region <- add_pct(region, "region")
+
+
+table <- list(year, gender, age, ethnicity, imd, region)
 
 table <- lapply(table, function(x) {
   setnames(x, 1, "variable")
   x
 })
 
-final_table <- rbindlist(table, use.names = TRUE)
+final_table <- rbindlist(table, use.names = TRUE, fill = TRUE)
+year_cols <- as.vector(sapply(2019:2024, function(y) {
+  c(as.character(y), paste0(y, "_pct"))
+}))
+setcolorder(final_table, c("variable", year_cols))
+rm(year_cols)
 
 print(
   xtable(final_table),
@@ -203,4 +237,5 @@ print(
   include.rownames = FALSE,
   file = "output/ta5_denominator_by_year.html"
 )
+fwrite(final_table, "output/ta5_denominator_by_year.csv")
 
