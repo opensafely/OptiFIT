@@ -191,7 +191,7 @@ fitp <- ggplot(plot.p, aes(x = fit_bin, y = N)) +
   geom_col() +
   scale_x_continuous(
     breaks = seq(10, 400, by = 10),
-    limits = c(10, 400),
+    limits = c(0, 420),
     expand = c(0, 0)
   ) +
   labs(

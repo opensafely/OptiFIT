@@ -30,33 +30,33 @@ actions:
     needs: [generate_dataset]
     outputs:
       moderately_sensitive:
-        b: output/ta2_fitcat_vs_comparator.html
-        d: output/ta2_fitcat_vs_comparator_assume_equal_as_no_comparator.html
+        b: output/ta2/ta2_fitcat_vs_comparator.html
+        d: output/ta2/ta2_fitcat_vs_comparator_assume_equal_as_no_comparator.html
   
   test_analysis_3_value_zero:
     run: r:v2 analysis/test_analysis_3_value_zero.R
     needs: [generate_dataset]
     outputs:
       moderately_sensitive:
-        tab_zero: output/ta3_region_vs_year_and_comparator.html
+        tab_zero: output/ta3/ta3_region_vs_year_and_comparator.html
   
   test_analysis_4_ethnicity:
     run: r:v2 analysis/test_analysis_4_ethnicity.R
     needs: [generate_dataset]
     outputs:
       moderately_sensitive:
-        strat_wide: output/ta4_ethnicity_strategies.html
-        strat5_wide: output/ta4_ethnicity5_strategies.html
+        strat_wide: output/ta4/ta4_ethnicity_strategies.html
+        strat5_wide: output/ta4/ta4_ethnicity5_strategies.html
 
   test_analysis_5_denominator:
     run: r:v2 analysis/test_analysis_5_denominator.R
     needs: [generate_denominator]
     outputs: 
       highly_sensitive:
-        final_table_rds: output/ta5_denominator_by_year.rds
+        final_table_rds: output/ta5/ta5_denominator_by_year.rds
       moderately_sensitive:
-        final_table_html: output/ta5_denominator_by_year.html
-        final_table_csv: output/ta5_denominator_by_year.csv
+        final_table_html: output/ta5/ta5_denominator_by_year.html
+        final_table_csv: output/ta5/ta5_denominator_by_year.csv
 
   test_analysis_6_fit_cohort_management:
     run: r:v2 analysis/test_analysis_6_fit_cohort_management.R
@@ -65,8 +65,8 @@ actions:
       highly_sensitive:
         dataset: output/managed_data_1.rds
       moderately_sensitive:
-        final_table: output/ta6_fit_by_year.html
-        final_combined: output/ta6_fit_and_denominator_by_year.html
+        final_table: output/ta6/ta6_fit_by_year.html
+        final_combined: output/ta6/ta6_fit_and_denominator_by_year.html
         
 
 

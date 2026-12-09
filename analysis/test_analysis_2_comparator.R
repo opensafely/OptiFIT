@@ -2,7 +2,7 @@
 library(data.table)
 library("ggplot2")
 library(xtable)
-
+dir.create("output/ta2", recursive = TRUE, showWarnings = FALSE)
 fit <- data.table::fread(here::here("output", "dataset.csv.gz"))
 setkey(fit, patient_id)
 fit[, fit_cat := fcase(
@@ -140,7 +140,7 @@ setcolorder(b, c(
 ))
 
 print(xtable(b), type = "html", include.rownames = FALSE,
-      file = "output/ta2_fitcat_vs_comparator.html")
+      file = "output/ta2/ta2_fitcat_vs_comparator.html")
 
 ################################################################################
 #make = and ~ as no comparator
@@ -192,6 +192,6 @@ setcolorder(d, c(
 
 print(xtable(d),
       type = "html", include.rownames = FALSE,
-      file = "output/ta2_fitcat_vs_comparator_assume_equal_as_no_comparator.html")
+      file = "output/ta2/ta2_fitcat_vs_comparator_assume_equal_as_no_comparator.html")
 
 

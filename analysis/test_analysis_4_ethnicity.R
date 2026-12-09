@@ -3,7 +3,7 @@ library(data.table)
 library("ggplot2")
 library(xtable)
 library(here)
-
+dir.create("output/ta4", recursive = TRUE, showWarnings = FALSE)
 fit <- data.table::fread(here::here("output", "dataset.csv.gz"))
 setkey(fit, patient_id)
 
@@ -90,7 +90,7 @@ print(
   xtable(strat_wide),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta4_ethnicity_strategies.html"
+  file = "output/ta4/ta4_ethnicity_strategies.html"
 )
 
 #################################################################################
@@ -149,5 +149,5 @@ print(
   xtable(strat5_wide),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta4_ethnicity5_strategies.html"
+  file = "output/ta4/ta4_ethnicity5_strategies.html"
 )

@@ -2,7 +2,7 @@
 library(data.table)
 library("ggplot2")
 library(xtable)
-
+dir.create("output/ta6", recursive = TRUE, showWarnings = FALSE)
 fit <- data.table::fread(here::here("output", "dataset.csv.gz"))
 setkey(fit, patient_id)
 fit[, fit_cat := fcase(
@@ -258,11 +258,11 @@ print(
   xtable(final_table),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta6_fit_by_year.html"
+  file = "output/ta6/ta6_fit_by_year.html"
 )
 rm(list = setdiff(ls(), c("fit", "final_table")))
 
-den_tab <- readRDS("output/ta5_denominator_by_year.rds")
+den_tab <- readRDS("output/ta5/ta5_denominator_by_year.rds")
 identical(final_table$variable, den_tab$variable)
 
 final_combined <- cbind(
@@ -275,5 +275,5 @@ print(
   xtable(final_combined),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta6_fit_and_denominator_by_year.html"
+  file = "output/ta6/ta6_fit_and_denominator_by_year.html"
 )

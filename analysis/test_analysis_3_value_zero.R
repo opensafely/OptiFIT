@@ -2,7 +2,7 @@
 library(data.table)
 library("ggplot2")
 library(xtable)
-
+dir.create("output/ta3", recursive = TRUE, showWarnings = FALSE)
 fit <- data.table::fread(here::here("output", "dataset.csv.gz"))
 setkey(fit, patient_id)
 fit[, fit_cat := fcase(
@@ -245,4 +245,4 @@ tab_comb <- tab_comb[!level %chin% c("equal", "less", "more")]
 
 print(xtable(tab_comb),
       type = "html", include.rownames = FALSE,
-      file = "output/ta3_region_vs_year_and_comparator.html")
+      file = "output/ta3/ta3_region_vs_year_and_comparator.html")

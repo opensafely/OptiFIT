@@ -2,7 +2,7 @@
 library(data.table)
 library("ggplot2")
 library(xtable)
-
+dir.create("output/ta5", recursive = TRUE, showWarnings = FALSE)
 den <- fread("output/dataset_denominator.csv.gz")
 cols <- grep("^denom_", names(den), value = TRUE)
 den[, (cols) := lapply(.SD, factor,
@@ -237,9 +237,9 @@ print(
   xtable(final_table),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta5_denominator_by_year.html"
+  file = "output/ta5/ta5_denominator_by_year.html"
 )
-fwrite(final_table, "output/ta5_denominator_by_year.csv")
-saveRDS(final_table, "output/ta5_denominator_by_year.rds")
+fwrite(final_table, "output/ta5/ta5_denominator_by_year.csv")
+saveRDS(final_table, "output/ta5/ta5_denominator_by_year.rds")
 
 
