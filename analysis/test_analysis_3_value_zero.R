@@ -129,7 +129,7 @@ fit[, comp_grp := factor(
   levels = c("no comp", "less", "more", "equal")
 )]
 
-fit[region == "", region := " Missing"]
+fit[region == "", region := "missing"]
 
 #################################################################################################
 
@@ -147,15 +147,28 @@ year <- fit[, .(n = .N),
             by = .(level = as.character(index_fit_year))]
 
 year[, variable := "Year"]
+setcolorder(year, c("variable", "level", "n"))
 
 # Counts by comparator group
 comp <- fit[, .(n = .N),
             by = .(level = as.character(comp_grp))]
 
 comp[, variable := "Comparator"]
+setcolorder(comp, c("variable", "level", "n"))
 
 # Combine rows
-tab <- rbindlist(list(total, year, comp))
+tab <- rbindlist(
+  list(total, year, comp),
+  use.names = TRUE
+)
+tab[, order := fifelse(
+  variable == "Total", 1,
+  fifelse(variable == "Year", 2, 3)
+)]
+
+setorder(tab, order, level)
+tab[, order := NULL]
+
 
 # Add region counts to each row category
 tab_long <- rbindlist(list(
@@ -176,20 +189,27 @@ tab_count <- dcast(
   fill = 0
 )
 
+tab_count[, order := fifelse(
+  variable == "Total", 1,
+  fifelse(variable == "Year", 2, 3)
+)]
+setorder(tab_count, order, level)
+tab_count[, order := NULL]
+
 
 # Merge overall counts with regional counts
-tab_count <- merge(
+tab_comb <- merge(
   tab, tab_count,
   by = c("variable", "level"),
   all.x = TRUE
 )
 
 # Rename overall count
-setnames(tab_count, "n", "Total")
+setnames(tab_comb, "n", "Total")
 
 # Identify region columns
 region_cols <- setdiff(
-  names(tab_count),
+  names(tab_comb),
   c("variable", "level", "Total")
 )
 
@@ -200,7 +220,7 @@ region_denoms <- fit[, .(denom = .N), by = region]
 for (r in region_cols) {
   denominator <- region_denoms[region == r, denom]
   
-  tab_count[, (paste0(r, "_pct")) :=
+  tab_comb[, (paste0(r, "_pct")) :=
               round(get(r) / denominator * 100, 1)]
 }
 
@@ -211,10 +231,17 @@ region_order <- unlist(lapply(
 ))
 
 setcolorder(
-  tab_count,
+  tab_comb,
   c("variable", "level", "Total", region_order)
 )
+tab_comb[, order := fifelse(
+  variable == "Total", 1,
+  fifelse(variable == "Year", 2, 3)
+)]
+setorder(tab_comb, order, level)
+tab_comb[, order := NULL]
 
-print(xtable(tab_count),
+
+print(xtable(tab_comb),
       type = "html", include.rownames = FALSE,
       file = "output/ta3_region_vs_year_and_comparator.html")

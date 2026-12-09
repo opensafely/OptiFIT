@@ -48,6 +48,17 @@ actions:
         strat_wide: output/ta4_ethnicity_strategies.html
         strat5_wide: output/ta4_ethnicity5_strategies.html
 
+  test_analysis_5_denominator:
+    run: r:v2 analysis/test_analysis_5_denominator.R
+    needs: [generate_denominator]
+    outputs: 
+      moderately_sensitive:
+        final_table: output/ta5_denominator_by_year.html
+
+
+
+
+
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
     outputs:
@@ -61,10 +72,6 @@ actions:
       moderately_sensitive:
         tbl_comp: output/tbl_null.html
   
-
-  
-
-
   analysis_value_among_regions:
    run: r:v2 analysis/analysis_value_among_regions.R
    needs: [generate_dataset]
@@ -98,9 +105,3 @@ actions:
        tab_row2: output/tbl_value_distribution_among_region_rowpct_2nozero.html
        tab_col2: output/tbl_value_distribution_among_region_colpct_2nozero.html       
 
-  test_analysis_5_denominator:
-    run: r:v2 analysis/test_analysis_5_denominator.R
-    needs: [generate_denominator]
-    outputs: 
-      moderately_sensitive:
-        final_table: output/ta5_denominator_by_year.html
