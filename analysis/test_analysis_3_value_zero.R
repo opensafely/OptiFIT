@@ -104,11 +104,11 @@ fit[, gender := fifelse(
 )]
 
 fit[, eth_grp := fcase(
-  ethnicity_sus %in% c("A", "B", "C"), "White",
-  ethnicity_sus %in% c("D", "E", "F", "G"), "Mixed",
-  ethnicity_sus %in% c("H", "J", "K", "L"), "Asian",
-  ethnicity_sus %in% c("M", "N", "P"), "Black",
-  ethnicity_sus %in% c("R", "S", "Z"), "Others",
+  eth_sus %in% c("A", "B", "C"), "White",
+  eth_sus %in% c("D", "E", "F", "G"), "Mixed",
+  eth_sus %in% c("H", "J", "K", "L"), "Asian",
+  eth_sus %in% c("M", "N", "P"), "Black",
+  eth_sus %in% c("R", "S", "Z"), "Others",
   default = NA_character_
 )]
 
