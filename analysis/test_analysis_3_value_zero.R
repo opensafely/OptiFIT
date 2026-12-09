@@ -129,8 +129,11 @@ fit[region == "", region := " Missing"]
 fit <- fit[index_fit_value == 0]
 
 # Total counts
-total <- fit[, .(n = .N),
-                 by = .(variable = "Total", level = "Total")]
+total <- data.table(
+  variable = "Total",
+  level = "Total",
+  n = nrow(fit)
+)
 
 # Counts by index FIT year
 year <- fit[, .(n = .N),
