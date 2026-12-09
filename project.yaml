@@ -18,12 +18,12 @@ actions:
     needs: [generate_dataset]
     outputs:
       moderately_sensitive:
-        fitn: output/ta1_fit_negative_graph.png
-        fitn20: output/ta1_fit_under_20_graph.png
-        fitp: output/ta1_fit_positive_graph.png
-        fit2_all: output/ta1_demographic_table.html
-        fit2_zero_all: output/ta1_demographic_table_only_zero.html
-        fit2_nozero_all: output/ta1_demographic_table_without_zero.html
+        fitn: output/ta1/ta1_fit_negative_graph.png
+        fitn20: output/ta1/ta1_fit_under_20_graph.png
+        fitp: output/ta1/ta1_fit_positive_graph.png
+        fit2_all: output/ta1/ta1_demographic_table.html
+        fit2_zero_all: output/ta1/ta1_demographic_table_only_zero.html
+        fit2_nozero_all: output/ta1/ta1_demographic_table_without_zero.html
 
   test_analysis_2_comparator:
     run: r:v2 analysis/test_analysis_2_comparator.R

@@ -2,6 +2,7 @@
 library(data.table)
 library("ggplot2")
 library(xtable)
+dir.create("output/ta1", recursive = TRUE, showWarnings = FALSE)
 
 #Have removed indeterminate gender in the output
 
@@ -144,7 +145,7 @@ fitn <- ggplot(plot.n, aes(x = index_fit_value, y = N)) +
   ) +
   theme_bw()
   ggsave(
-  filename = "output/ta1_fit_negative_graph.png",
+  filename = "output/ta1/ta1_fit_negative_graph.png",
   plot = fitn,
   width = 8,
   height = 6,
@@ -172,7 +173,7 @@ fitn20 <- ggplot(plot.n20, aes(x = index_fit_value, y = N)) +
   ) +
   theme_bw()
 ggsave(
-  filename = "output/ta1_fit_under_20_graph.png",
+  filename = "output/ta1/ta1_fit_under_20_graph.png",
   plot = fitn20,
   width = 16,
   height = 6,
@@ -199,7 +200,7 @@ fitp <- ggplot(plot.p, aes(x = fit_bin, y = N)) +
   ) +
   theme_bw()
 ggsave(
-  filename = "output/ta1_fit_positive_graph.png",
+  filename = "output/ta1/ta1_fit_positive_graph.png",
   plot = fitp,
   width = 10,
   height = 6,
@@ -230,11 +231,11 @@ fit[, .(
 ), keyby = gender]
 
 fit[, eth_grp := fcase(
-  ethnicity_sus %in% c("A", "B", "C"), "White",
-  ethnicity_sus %in% c("D", "E", "F", "G"), "Mixed",
-  ethnicity_sus %in% c("H", "J", "K", "L"), "Asian",
-  ethnicity_sus %in% c("M", "N", "P"), "Black",
-  ethnicity_sus %in% c("R", "S", "Z"), "Others",
+  eth_sus %in% c("A", "B", "C"), "White",
+  eth_sus %in% c("D", "E", "F", "G"), "Mixed",
+  eth_sus %in% c("H", "J", "K", "L"), "Asian",
+  eth_sus %in% c("M", "N", "P"), "Black",
+  eth_sus %in% c("R", "S", "Z"), "Others",
   default = NA_character_
 )]
 
@@ -380,7 +381,7 @@ print(
   xtable(fit2_all),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta1_demographic_table.html"
+  file = "output/ta1/ta1_demographic_table.html"
 )
 
 
@@ -438,7 +439,7 @@ print(
   xtable(fit2_zero_all),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta1_demographic_table_only_zero.html"
+  file = "output/ta1/ta1_demographic_table_only_zero.html"
 )
 
 #################################################################################
@@ -459,7 +460,7 @@ print(
   xtable(fit2_nozero_all),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta1_demographic_table_without_zero.html"
+  file = "output/ta1/ta1_demographic_table_without_zero.html"
 )
 
 fit[index_fit_value >=10 & index_fit_value <=11, .N, keyby=index_fit_value]
