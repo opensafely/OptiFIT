@@ -53,7 +53,7 @@ fit_codes = codelist_from_csv(
 ethnicity_codes = codelist_from_csv(
     "codelists/opensafely-ethnicity-snomed-0removed.csv",
     column="code",
-    category_column="Label_16",
+    category_column="Grouping_16",
 )
 
 # Define the study population
@@ -118,7 +118,7 @@ eligible_cohort = (
 # variables
 index_address = addresses.for_patient_on(index_fit_date)
 index_gp = practice_registrations.for_patient_on(index_fit_date)
-gp_eth = (
+eth_gp = (
     clinical_events
     .where(clinical_events.snomedct_code.is_in(ethnicity_codes))
     .sort_by(clinical_events.date)
@@ -147,8 +147,7 @@ dataset.rural_urban_classification = (
     index_address.rural_urban_classification
 )
 dataset.region = index_gp.practice_nuts1_region_name
-dataset.ethnicity_sus = ethnicity_from_sus.code
-dataset.ethnicity_gp = gp_eth.snomedct_code.to_category(ethnicity_codes)
-
+dataset.eth_sus = ethnicity_from_sus.code
+dataset.eth_gp = eth_gp.snomedct_code.to_category(ethnicity_codes)
 
 # opensafely exec ehrql:v1 generate-dataset analysis/dataset_definition.py --output output/dataset.csv.gz
