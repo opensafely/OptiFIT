@@ -39,12 +39,14 @@ actions:
     outputs:
       moderately_sensitive:
         tab_zero: output/ta3_region_vs_year_and_comparator.html
+  
   test_analysis_4_ethnicity:
     run: r:v2 analysis/test_analysis_4_ethnicity.R
     needs: [generate_dataset]
     outputs:
       moderately_sensitive:
         strat_wide: output/ta4_ethnicity_strategies.html
+        strat5_wide: output/ta4_ethnicity5_strategies.html
 
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
