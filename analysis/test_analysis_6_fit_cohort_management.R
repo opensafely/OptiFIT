@@ -149,8 +149,6 @@ fwrite(
   "output/managed_data_1.csv.gz"
 )
 
-
-
 # Total
 total <- fit[, .N, by = index_fit_year]
 total[, variable := "Total"]
