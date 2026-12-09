@@ -83,6 +83,6 @@ print(
   xtable(strat_wide),
   type = "html",
   include.rownames = FALSE,
-  file = "output/tbl_compare_ethnicity_strategies.html"
+  file = "output/ta4_ethnicity_strategies.html"
 )
 
