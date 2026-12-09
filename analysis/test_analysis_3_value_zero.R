@@ -240,6 +240,7 @@ tab_comb[, order := fifelse(
 )]
 setorder(tab_comb, order, level)
 tab_comb[, order := NULL]
+tab_comb <- tab_comb[!level %chin% c("equal", "less", "more")]
 
 
 print(xtable(tab_comb),
