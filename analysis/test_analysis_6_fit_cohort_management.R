@@ -145,12 +145,9 @@ fit[, imd_quintile := factor(imd_quintile)]
 fit[, .N, keyby = sex]
 fit <- fit[gender != "I"]
 
-fwrite(
-  fit,
-  "output/managed_data_1.csv.gz"
-)
+saveRDS(fit, "output/managed_data_1.rds")
 
-#fit <- fread("output/managed_data_1.csv.gz")
+#fit <- readRDS("output/managed_data_1.rds")
 
 # Total
 total <- fit[, .N, by = index_fit_year]
@@ -164,24 +161,24 @@ total <- dcast(
 total[, rowtotal := rowSums(.SD), .SDcols = -1]
 setcolorder(total, c("variable", "rowtotal", setdiff(names(total), c("variable", "rowtotal"))))
 
-# Overall cohort total
-overall_total <- sum(unlist(total[, -1]))
 
 # Column percentage function
 add_pct <- function(dt) {
   dt <- copy(dt)
   first_col <- names(dt)[1]
   # Row total percentage
-  dt[, rowtotal_pct := round(rowtotal / overall_total * 100, 1)]
+  dt[, rowtotal_pct := round(rowtotal / sum(rowtotal) * 100, 1)]
+  # Identify yearly columns
+  years <- names(total)[-(1:2)]
   # Yearly column percentages
-  for (y in names(total)[-1]) {
+  for (y in years) {
     dt[, paste0(y, "_pct") := round(
       get(y) / total[[y]][1] * 100,
       1
     )]
   }
   # Arrange columns
-  year_cols <- as.vector(sapply(names(total)[-1], function(y) {
+  year_cols <- as.vector(sapply(years, function(y) {
     c(y, paste0(y, "_pct"))
   }))
   setcolorder(dt, c(first_col, "rowtotal", "rowtotal_pct", year_cols))
@@ -263,5 +260,8 @@ print(
   include.rownames = FALSE,
   file = "output/ta6_fit_by_year.html"
 )
+rm(list = setdiff(ls(), c("fit", "final_table")))
+
 
 den_tab <- fread("output/ta5_denominator_by_year.csv")
+identical(final_table$variable, den_tab$variable)
