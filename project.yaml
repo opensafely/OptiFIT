@@ -66,7 +66,7 @@ actions:
         dataset: output/managed_data_1.rds
       moderately_sensitive:
         final_table: output/ta6/ta6_fit_by_year.html
-        final_combined: output/ta6/ta6_fit_and_denominator_by_year.html
+        final_combined: output/ta6/ta6_fit_and_denominator.html
         
 
 

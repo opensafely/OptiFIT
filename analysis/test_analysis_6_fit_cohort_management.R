@@ -262,18 +262,60 @@ print(
 )
 rm(list = setdiff(ls(), c("fit", "final_table")))
 
+
+#keep only columns variable, rowtotal and rowtotal_pct
+first_row <- transpose(final_table[1, ])
+first_row <- first_row[!is.na(V1) & V1 !="Total"]
+first_row[, variable := c("total", as.character(2019:2024))]
+setnames(first_row, "V1", "study_population")
+setcolorder(first_row, c("variable", "study_population" ))
+first_row[, `col%` := round(
+  as.numeric(study_population) / as.numeric(study_population[1]) * 100,
+  1
+)]
+final_table <- final_table[, .(variable, rowtotal, rowtotal_pct)]
+setnames(
+  final_table,
+  c("rowtotal", "rowtotal_pct"),
+  c("study_population", "col%")
+)
+final_table <- final_table[variable != "Total" | is.na(variable)]
+final_table <- rbind(first_row, final_table)
+
 den_tab <- readRDS("output/ta5/ta5_denominator_by_year.rds")
 identical(final_table$variable, den_tab$variable)
-
-final_combined <- cbind(
+first_row <- transpose(den_tab[1, ])
+first_row <- first_row[!is.na(V1) & V1 !="Total"]
+first_row[, variable := c("Total", as.character(2019:2024))]
+setnames(first_row, "V1", "denominator")
+setcolorder(first_row, c("variable", "denominator" ))
+first_row[, `col%` := round(
+  as.numeric(denominator) / as.numeric(denominator[1]) * 100,
+  1
+)]
+den_tab <- den_tab[, .(variable, rowtotal, rowtotal_pct)]
+setnames(
   den_tab,
-  empty_col = "",
-  final_table
+  c("rowtotal", "rowtotal_pct"),
+  c("denominator", "col%")
 )
+den_tab <- den_tab[variable != "Total" | is.na(variable)]
+den_tab <- rbind(first_row, den_tab)
+rm(first_row)
+final_combined <- cbind(den_tab, final_table[, !"variable"])
+final_combined[, `:=`(
+  study_population = as.integer(study_population),
+  denominator = as.integer(denominator)
+)]
+final_combined[, `row%` := round(
+  study_population / denominator * 100,
+  1
+)]
+
 # Export HTML
 print(
   xtable(final_combined),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta6/ta6_fit_and_denominator_by_year.html"
+  file = "output/ta6/ta6_fit_and_denominator.html"
 )
