@@ -128,17 +128,20 @@ fit[, imd_quintile := factor(imd_quintile)]
 fit[, .N, keyby = sex]
 fit <- fit[gender != "I"]
 
+setnames(fit, c("age_at_index_fit", "index_fit_date", "index_fit_year", "index_fit_value", "fit_comparator", "index_fit_code", "date_of_death", "ons_deaths", "rural_urban_classification", "imd_quintile"),
+         c("fitage", "fitdate", "fityear", "fitvalue", "fitcomp", "fitcode", "ddate", "ons_ddate", "ruc", "imd5"))
+
 saveRDS(fit, "output/managed_data_1.rds")
 
 #fit <- readRDS("output/managed_data_1.rds")
 
 # Total
-total <- fit[, .N, by = index_fit_year]
+total <- fit[, .N, by = fityear]
 total[, variable := "Total"]
 
 total <- dcast(
   total,
-  variable ~ index_fit_year,
+  variable ~ fityear,
   value.var = "N"
 )
 total[, rowtotal := rowSums(.SD), .SDcols = -1]
@@ -169,46 +172,46 @@ add_pct <- function(dt) {
 }
 
 # Gender
-gender <- fit[, .N, by = .(gender, index_fit_year)]
-gender <- dcast(gender, gender ~ index_fit_year,
+gender <- fit[, .N, by = .(gender, fityear)]
+gender <- dcast(gender, gender ~ fityear,
                 value.var = "N", fill = 0)
 gender[, rowtotal := rowSums(.SD), .SDcols = -1]
 setcolorder(gender, c("gender", "rowtotal", setdiff(names(gender), c("gender", "rowtotal"))))
 
 # Age
-age <- fit[, .N, by = .(age_cat, index_fit_year)]
-age <- dcast(age, age_cat ~ index_fit_year,
+age <- fit[, .N, by = .(age_cat, fityear)]
+age <- dcast(age, age_cat ~ fityear,
              value.var = "N", fill = 0)
 age[, rowtotal := rowSums(.SD), .SDcols = -1]
 setcolorder(age, c("age_cat", "rowtotal", setdiff(names(age), c("age_cat", "rowtotal"))))
 
 # Ethnicity
-ethnicity <- fit[, .N, by = .(eth_grp, index_fit_year)]
-ethnicity <- dcast(ethnicity, eth_grp ~ index_fit_year,
+ethnicity <- fit[, .N, by = .(eth_grp, fityear)]
+ethnicity <- dcast(ethnicity, eth_grp ~ fityear,
                    value.var = "N", fill = 0)
 ethnicity[, rowtotal := rowSums(.SD), .SDcols = -1]
 setcolorder(ethnicity, c("eth_grp", "rowtotal", setdiff(names(ethnicity), c("eth_grp", "rowtotal"))))
 
 # Comparator
-comp <- fit[, .N, by = .(comp_grp, index_fit_year)]
-comp <- dcast(comp, comp_grp ~ index_fit_year,
+comp <- fit[, .N, by = .(comp_grp, fityear)]
+comp <- dcast(comp, comp_grp ~ fityear,
               value.var = "N", fill = 0)
 comp[, rowtotal := rowSums(.SD), .SDcols = -1]
 setcolorder(comp, c("comp_grp", "rowtotal", setdiff(names(comp), c("comp_grp", "rowtotal"))))
 
 # Region
-region <- fit[, .N, by = .(region, index_fit_year)]
-region <- dcast(region, region ~ index_fit_year,
+region <- fit[, .N, by = .(region, fityear)]
+region <- dcast(region, region ~ fityear,
                 value.var = "N", fill = 0)
 region[, rowtotal := rowSums(.SD), .SDcols = -1]
 setcolorder(region, c("region", "rowtotal", setdiff(names(region), c("region", "rowtotal"))))
 
 # IMD
-imd <- fit[, .N, by = .(imd_quintile, index_fit_year)]
-imd <- dcast(imd, imd_quintile ~ index_fit_year,
+imd <- fit[, .N, by = .(imd5, fityear)]
+imd <- dcast(imd, imd5 ~ fityear,
              value.var = "N", fill = 0)
 imd[, rowtotal := rowSums(.SD), .SDcols = -1]
-setcolorder(imd, c("imd_quintile", "rowtotal", setdiff(names(imd), c("imd_quintile", "rowtotal"))))
+setcolorder(imd, c("imd5", "rowtotal", setdiff(names(imd), c("imd5", "rowtotal"))))
 
 #column percentages
 gender <- add_pct(gender)
