@@ -135,6 +135,7 @@ saveRDS(fit, "output/managed_data_1.rds")
 
 #fit <- readRDS("output/managed_data_1.rds")
 
+#######################################################################################
 # Total
 total <- fit[, .N, by = fityear]
 total[, variable := "Total"]
