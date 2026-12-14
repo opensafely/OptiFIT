@@ -1,3 +1,5 @@
 user/joewest/fit-and-fob-snomed/742fb217/
 nhsd-primary-care-domain-refsets/faecimm_cod/20260630/
 opensafely/ethnicity-snomed-0removed/22911876/
+user/jck-ng/icd-10-colorectal-cancer-for-colofit/14c049f8/
+user/jck-ng/colorectal-cancer-for-colofit/06853f98/
