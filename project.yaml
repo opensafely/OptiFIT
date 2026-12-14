@@ -84,7 +84,7 @@ actions:
       moderately_sensitive:
         fitn: output/ta8/ta8_fit_negative_graph.png
         fitp: output/ta8/ta8_fit_positive_graph.png
-        fit2_all: output/ta8/ta8_demographic_table.html
+        fit_all: output/ta8/ta8_demographic_table.html
 
 
 
