@@ -45,7 +45,7 @@ regions <- setdiff(names(val), "variable")
 for (r in regions) {
   total <- val[variable == "total fit", get(r)]
   
-  val[, (paste0(r, "_pct total")) := round(
+  val[, (paste0(r, "_pct")) := round(
     get(r) / total * 100, 1
   )]
 }
@@ -53,25 +53,50 @@ for (r in regions) {
 # Re-identify region columns (exclude percentage columns)
 regions <- setdiff(
   names(val),
-  c("variable", grep("_pct total$", names(val), value = TRUE))
+  c("variable", grep("_pct$", names(val), value = TRUE))
 )
 
 # Arrange count and percentage columns side by side
 new_order <- c(
   "variable",
-  unlist(lapply(regions, function(r) c(r, paste0(r, "_pct total"))))
+  unlist(lapply(
+    setdiff(regions, "NA"),
+    function(r) c(r, paste0(r, "_pct"))
+  )),
+  "NA",
+  "NA_pct"
 )
 
 setcolorder(val, new_order)
 
 # Suppress counts <10 and their corresponding percentages
 for (r in regions) {
-  pct_col <- paste0(r, "_pct total")
+  pct_col <- paste0(r, "_pct")
   
   val[, (r) := as.character(get(r))]
   val[as.numeric(get(r)) < 10, (r) := "<10"]
   val[get(r) == "<10", (pct_col) := NA_real_]
 }
+
+# Order rows
+row_order <- c(
+  "total fit",
+  "FIT = 0",
+  "FIT < 4",
+  "FIT = 4",
+  "FIT < 7",
+  "FIT = 7",
+  "FIT < 10",
+  "FIT = 10",
+  "FIT = 200",
+  "FIT > 200",
+  "FIT = 400",
+  "FIT > 400"
+)
+
+val[, variable := factor(variable, levels = row_order)]
+setorder(val, variable)
+val[, variable := as.character(variable)]
 
 print(
   xtable(val),
