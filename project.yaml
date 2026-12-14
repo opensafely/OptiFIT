@@ -68,13 +68,12 @@ actions:
         final_table: output/ta6/ta6_fit_by_year.html
         final_combined: output/ta6/ta6_fit_and_denominator.html
 
- # test_analysis_7_value_by_region:
- #   run: r:v2 analysis/test_analysis_7_value_by_region.R
- #   needs: [test_analysis_6_fit_cohort_management]
- #   outputs: 
- #     moderately_sensitive:
-        #final_table: output/ta6/ta6_fit_by_year.html
-        #final_combined: output/ta6/ta6_fit_and_denominator.html        
+  test_analysis_7_value_by_region:
+    run: r:v2 analysis/test_analysis_7_value_by_region.R
+    needs: [test_analysis_6_fit_cohort_management]
+    outputs: 
+      moderately_sensitive:
+        val: output/ta7/ta7_value_by_region.html      
 
 
 
