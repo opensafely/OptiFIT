@@ -1,0 +1,49 @@
+code,term
+1022431000000105,Haemoglobin estimation
+1022441000000101,Full blood count
+104091002,"Hemogram, automated, with red blood cells, white blood cells, hemoglobin, hematocrit, indices, platelet count, and manual white blood cell differential"
+104092009,"Hemogram, automated, with red blood cell, white blood cell, hemoglobin, hematocrit, Indices, Platelet count, and automated partial white blood cell differential"
+104093004,"Hemogram, automated, with red blood cells, white blood cells, hemoglobin, hematocrit, Indices, Platelet count, and automated complete white blood cell differential"
+104141003,Semi-quantitative measurement of total hemoglobin in blood specimen
+1107511000000100,Mass concentration of haemoglobin in blood
+131141003,Hemoglobin above reference range
+142801005,Haemoglobin estimation (& level)
+142805001,Haemoglobin very low
+142806000,Haemoglobin low
+142807009,Haemoglobin borderline low
+142808004,Haemoglobin normal
+142809007,Haemoglobin borderline high
+142810002,Haemoglobin high
+142811003,Haemoglobin very high
+142812005,Haemoglobin abnormal
+142815007,Haemoglobin estimation NOS
+142816008,Full blood count
+142817004,Full blood count normal
+142818009,Full blood count borderline
+142819001,Full blood count abnormal
+142820007,Full blood count NOS
+165392002,Haemoglobin estimation (& level)
+165396004,Hemoglobin very low
+165397008,Hemoglobin below reference range
+165398003,Hemoglobin borderline low
+165399006,Hemoglobin within reference range
+165400004,Hemoglobin borderline high
+165401000,Hemoglobin high
+165402007,Hemoglobin very high
+165403002,Hemoglobin abnormal
+165405009,Hemoglobin estimation NOS
+165406005,Full blood count within reference range
+165407001,Full blood count borderline
+165408006,Full blood count outside reference range
+165409003,Full blood count NOS
+250220000,Hemoglobin finding
+26604007,Complete blood count
+271026005,Hemoglobin level estimation
+38082009,Hemoglobin
+405271005,Hemoglobin high
+43789009,Complete blood count without differential
+441689006,Measurement of total hemoglobin concentration
+441793007,Hemoglobin level outside reference range
+554011000000101,Hemoglobin estimation NOS
+554021000000107,Full blood count NOS
+68994006,Measurement of total hemoglobin concentration and hematocrit

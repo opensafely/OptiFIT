@@ -1,0 +1,21 @@
+code,term
+1022651000000100,Platelet count
+104106002,"Platelet count, blood, manual"
+104107006,"Platelet count, blood, automated"
+1108041000000107,Platelet count in blood
+117249008,"Platelet count, Rees-Ecker method"
+1348329000,10^9 platelets/liter
+142967005,Platelet count
+142968000,Platelet count normal
+142971008,Platelet count abnormal
+142973006,Platelet count NOS
+165555003,Platelet count within reference range
+165558001,Platelet count outside reference range
+165560004,Platelet count NOS
+277200003,Platelets/liter
+277201004,10*9 Platelets/liter
+365632008,Finding of platelet count
+415115007,Platelet count above reference range
+415116008,Platelet count below reference range
+545881000000101,Platelet count NOS
+61928009,Platelet count

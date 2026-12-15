@@ -56,6 +56,22 @@ ethnicity_codes = codelist_from_csv(
     category_column="Grouping_16",
 )
 
+hb_codes = codelist_from_csv(
+    "codelists/user-jck-ng-haemoglobin-for-colofit.csv",
+    column="code"
+)
+
+mcv_codes = codelist_from_csv(
+    "codelists/user-jck-ng-mcv-for-colofit.csv",
+    column="code"
+)
+
+plt_codes = codelist_from_csv(
+    "codelists/user-jck-ng-platelets-for-colofit.csv",
+    column="code"
+)
+
+
 # Define the study population
 # Note: patients must have a practice registration that spans the enter_date and 2026-01-01,
 # and be aged 18 or older at the time of their first FIT test
@@ -84,6 +100,80 @@ index_fit_date = index_fit.date
 index_fit_value = index_fit.numeric_value
 index_fit_code = index_fit.snomedct_code
 fit_comparator = index_fit.comparator
+
+
+# Blood tests:
+## Haemoglobin
+hb_event = (
+    clinical_events_ranges
+    .where(clinical_events_ranges.snomedct_code.is_in(hb_codes))
+    .where(clinical_events_ranges.numeric_value.is_not_null())
+    .where(clinical_events_ranges.date.is_on_or_after(index_fit_date - days(365)))
+    .where(clinical_events_ranges.date.is_on_or_before(index_fit_date + days(14)))
+)
+index_hb = (
+    hb_event
+    .sort_by(
+        (hb_event.date - index_fit_date).abs(),
+        hb_event.date,
+    )
+    .first_for_patient()
+)
+index_hb_date = index_hb.date
+index_hb_value = index_hb.numeric_value
+index_hb_code = index_hb.snomedct_code
+index_hb_date = index_hb.date
+index_hb_ub = index_hb.upper_bound
+index_hb_lb = index_hb.lower_bount
+hb_comparator = index_hb.comparator
+
+## Mean corpuscular volume
+mcv_event = (
+    clinical_events_ranges
+    .where(clinical_events_ranges.snomedct_code.is_in(mcv_codes))
+    .where(clinical_events_ranges.numeric_value.is_not_null())
+    .where(clinical_events_ranges.date.is_on_or_after(index_fit_date - days(365)))
+    .where(clinical_events_ranges.date.is_on_or_before(index_fit_date + days(14)))
+)
+index_mcv = (
+    mcv_event
+    .sort_by(
+        (mcv_event.date - index_fit_date).abs(),
+        mcv_event.date,
+    )
+    .first_for_patient()
+)
+index_mcv_date = index_mcv.date
+index_mcv_value = index_mcv.numeric_value
+index_mcv_code = index_mcv.snomedct_code
+index_mcv_date = index_mcv.date
+index_mcv_ub = index_mcv.upper_bound
+index_mcv_lb = index_mcv.lower_bount
+mcv_comparator = index_mcv.comparator
+
+## Platelets
+plt_event = (
+    clinical_events_ranges
+    .where(clinical_events_ranges.snomedct_code.is_in(plt_codes))
+    .where(clinical_events_ranges.numeric_value.is_not_null())
+    .where(clinical_events_ranges.date.is_on_or_after(index_fit_date - days(365)))
+    .where(clinical_events_ranges.date.is_on_or_before(index_fit_date + days(14)))
+)
+index_plt = (
+    plt_event
+    .sort_by(
+        (plt_event.date - index_fit_date).abs(),
+        plt_event.date,
+    )
+    .first_for_patient()
+)
+index_plt_date = index_plt.date
+index_plt_value = index_plt.numeric_value
+index_plt_code = index_plt.snomedct_code
+index_plt_date = index_plt.date
+index_plt_ub = index_plt.upper_bound
+index_plt_lb = index_plt.lower_bount
+plt_comparator = index_plt.comparator
 
 # Define eligibility criteria
 ## is alive at index FIT
@@ -131,6 +221,7 @@ dataset = create_dataset()
 dataset.define_population(eligible_cohort)
 dataset.configure_dummy_data(population_size=10000, timeout=900)
 
+## Demographics and index FIT
 dataset.sex = patients.sex
 dataset.age_at_index_fit = age_at_index_fit
 dataset.index_fit_date = index_fit_date
@@ -138,6 +229,28 @@ dataset.index_fit_year = index_fit_date.year
 dataset.index_fit_value = index_fit_value
 dataset.fit_comparator = fit_comparator
 dataset.index_fit_code = index_fit_code
+
+## Bloods
+dataset.index_hb_date = index_hb_date
+dataset.index_hb_value = index_hb_value
+dataset.index_hb_code = index_hb_code
+dataset.index_hb_ub = index_hb_ub
+dataset.index_hb_lb = index_hb_lb
+dataset.hb_comparator = hb_comparator
+dataset.index_mcv_date = index_mcv_date
+dataset.index_mcv_value = index_mcv_value
+dataset.index_mcv_code = index_mcv_code
+dataset.index_mcv_ub = index_mcv_ub
+dataset.index_mcv_lb = index_mcv_lb
+dataset.mcv_comparator = mcv_comparator
+dataset.index_plt_date = index_plt_date
+dataset.index_plt_value = index_plt_value
+dataset.index_plt_code = index_plt_code
+dataset.index_plt_ub = index_plt_ub
+dataset.index_plt_lb = index_plt_lb
+dataset.plt_comparator = plt_comparator
+
+## Other variables
 dataset.date_of_death = patients.date_of_death
 dataset.ons_deaths = ons_deaths.date
 dataset.imd_quintile = index_address.imd_quintile

@@ -4,6 +4,7 @@ library("ggplot2")
 library(xtable)
 dir.create("output/ta8", recursive = TRUE, showWarnings = FALSE)
 fit <- readRDS("output/managed_data_1.rds")
+rnd <- function(x) as.integer(round(x / 10) * 10)
 
 #remove value 0 without comparator
 #create fit10
@@ -12,8 +13,19 @@ fit[, adjvalue := fitvalue]
 fit[comp_grp  == "less" & fitvalue == 10, adjvalue := 9.9]
 fit[, fit10 := adjvalue >= 10]
 
-#remove North East and West Midlands, keep NAs for now
-fit <- fit[is.na(region) | !region %in% c("North East", "West Midlands")]
+#Manage ethnicity and IMD
+fit[is.na(eth_grp), eth_grp := "Unavailable"]
+fit[, eth_grp := factor(
+  eth_grp,
+  levels = c("White", "Mixed", "Asian", "Black", "Others", "Unavailable")
+)]
+
+
+#remove North East, West Midlands, and NA
+fit <- fit[
+  !is.na(region) &
+    !region %in% c("North East", "West Midlands")
+]
 
 saveRDS(fit, "output/managed_data_2_removed_zero_north_east_and_west_midlands.rds")
 #fit <- readRDS("managed_data_2_removed_zero_north_east_and_west_midlands.rds")
@@ -77,20 +89,19 @@ print(fitp)
 
 #######################################################################
 ##year
-rnd <- function(x)as.integer(round(x / 10) * 10)
 fit_year <- fit[, {
   n_false <- sum(fit10 == FALSE, na.rm = TRUE)
   n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
   
   .(
-    overall = .N,
-    overall_colpct = rnd(.N / nrow(fit) * 100),
+    overall = rnd(.N),
+    overall_colpct = round(.N / nrow(fit) * 100),
     
-    fitn = n_false,
-    fitn_rowpct = rnd(n_false / (n_false + n_true) * 100),
+    fitn = rnd(n_false),
+    fitn_rowpct = round(n_false / (n_false + n_true) * 100),
     
-    fitp = n_true,
-    fitp_rowpct = rnd(n_true / (n_false + n_true) * 100)
+    fitp = rnd(n_true),
+    fitp_rowpct = round(n_true / (n_false + n_true) * 100)
   )
 }, keyby = fityear]
 
@@ -100,13 +111,13 @@ fit_gender <- fit[, {
   n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
   
   .(
-    overall = .N,
+    overall = rnd(.N),
     overall_colpct = round(.N / nrow(fit) * 100, 1),
     
-    fitn = n_false,
+    fitn = rnd(n_false),
     fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
     
-    fitp = n_true,
+    fitp = rnd(n_true),
     fitp_rowpct = round(n_true / (n_false + n_true) * 100, 1)
   )
 }, keyby = gender]
@@ -117,13 +128,13 @@ fit_age <- fit[, {
   n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
   
   .(
-    overall = .N,
+    overall = rnd(.N),
     overall_colpct = round(.N / nrow(fit) * 100, 1),
     
-    fitn = n_false,
+    fitn = rnd(n_false),
     fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
     
-    fitp = n_true,
+    fitp = rnd(n_true),
     fitp_rowpct = round(n_true / (n_false + n_true) * 100, 1)
   )
 }, keyby = age_cat]
@@ -134,13 +145,13 @@ fit_region <- fit[, {
   n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
   
   .(
-    overall = .N,
+    overall = rnd(.N),
     overall_colpct = round(.N / nrow(fit) * 100, 1),
     
-    fitn = n_false,
+    fitn = rnd(n_false),
     fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
     
-    fitp = n_true,
+    fitp = rnd(n_true),
     fitp_rowpct = round(n_true / (n_false + n_true) * 100, 1)
   )
 }, keyby = region]
@@ -150,13 +161,13 @@ fit_eth <- fit[, {
   n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
   
   .(
-    overall = .N,
+    overall = rnd(.N),
     overall_colpct = round(.N / nrow(fit) * 100, 1),
     
-    fitn = n_false,
+    fitn = rnd(n_false),
     fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
     
-    fitp = n_true,
+    fitp = rnd(n_true),
     fitp_rowpct = round(n_true / (n_false + n_true) * 100, 1)
   )
 }, keyby = eth_grp]
@@ -166,13 +177,13 @@ fit_imd <- fit[, {
   n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
   
   .(
-    overall = .N,
+    overall = rnd(.N),
     overall_colpct = round(.N / nrow(fit) * 100, 1),
     
-    fitn = n_false,
+    fitn = rnd(n_false),
     fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
     
-    fitp = n_true,
+    fitp = rnd(n_true),
     fitp_rowpct = round(n_true / (n_false + n_true) * 100, 1)
   )
 }, keyby = imd5]
@@ -181,13 +192,14 @@ fit_imd <- fit[, {
 make_tab <- function(dt, var) {
   dt[, {
     n_false <- sum(fit10 == FALSE, na.rm = TRUE)
-    n_true  <- sum(fit10 == TRUE,  na.rm = TRUE)
+    n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
+    
     .(
-      overall        = .N,
+      overall        = rnd(.N),
       overall_colpct = round(.N / nrow(dt) * 100, 1),
-      fitn           = n_false,
+      fitn           = rnd(n_false),
       fitn_rowpct    = round(n_false / (n_false + n_true) * 100, 1),
-      fitp           = n_true,
+      fitp           = rnd(n_true),
       fitp_rowpct    = round(n_true / (n_false + n_true) * 100, 1)
     )
   }, keyby = var][
@@ -204,9 +216,9 @@ fit_all <- rbindlist(lapply(vars, make_tab, dt = fit))
 total <- fit[, {
   n_false <- sum(fit10 == FALSE, na.rm = TRUE)
   n_true  <- sum(fit10 == TRUE,  na.rm = TRUE)
-  .(variable = "Total", level = "", overall = .N, overall_colpct = 100,
-    fitn = n_false, fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
-    fitp = n_true,  fitp_rowpct = round(n_true  / (n_false + n_true) * 100, 1))
+  .(variable = "Total", level = "", overall = rnd(.N), overall_colpct = 100,
+    fitn = rnd(n_false), fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
+    fitp = rnd(n_true),  fitp_rowpct = round(n_true  / (n_false + n_true) * 100, 1))
 }]
 
 fit_all <- rbindlist(list(total, fit_all))
