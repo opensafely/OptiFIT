@@ -14,7 +14,7 @@ actions:
         dataset: output/dataset_denominator.csv.gz
   
   generate_crc:
-    run: ehrql:v1 generate-dataset analysis/denominator_definition.py --output output/dataset_crc.csv.gz
+    run: ehrql:v1 generate-dataset analysis/crc_definition.py --output output/dataset_crc.csv.gz
     outputs:
       highly_sensitive:
         dataset: output/dataset_crc.csv.gz
