@@ -77,19 +77,20 @@ print(fitp)
 
 #######################################################################
 ##year
+rnd <- function(x)as.integer(round(x / 10) * 10)
 fit_year <- fit[, {
   n_false <- sum(fit10 == FALSE, na.rm = TRUE)
   n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
   
   .(
     overall = .N,
-    overall_colpct = round(.N / nrow(fit) * 100, 1),
+    overall_colpct = rnd(.N / nrow(fit) * 100),
     
     fitn = n_false,
-    fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
+    fitn_rowpct = rnd(n_false / (n_false + n_true) * 100),
     
     fitp = n_true,
-    fitp_rowpct = round(n_true / (n_false + n_true) * 100, 1)
+    fitp_rowpct = rnd(n_true / (n_false + n_true) * 100)
   )
 }, keyby = fityear]
 

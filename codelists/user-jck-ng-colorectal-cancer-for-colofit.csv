@@ -1,8 +1,8 @@
 code,term
+1051141000000100,Hereditary nonpolyposis colon cancer
 109838007,Overlapping malignant neoplasm of colon
 109839004,"Overlapping malignant neoplasm of rectum, anus and anal canal"
 1163568002,Primary malignant neoplasm of overlapping sites of colon
-1197359006,Familial colorectal cancer type X
 1217010007,Human epidermal growth factor 2 expressing colon and/or rectum malignant neoplasm
 1259398000,Primary carcinoma of cecum
 1259403004,Primary carcinoma of ascending colon
@@ -15,11 +15,15 @@ code,term
 1259437007,Primary carcinoma of rectosigmoid junction
 1286877004,Malignant neoplasm of cecum and/or colon and/or rectum
 1286879001,Malignant neoplasm of cecum and/or colon and/or rectum expressing human epidermal growth factor 2
+1303738001,Neoplasm of cecum and/or colon and/or rectum
 1371000006,Microsatellite instability low malignant neoplasm of cecum and/or colon and/or rectum
 1371414001,Adenocarcinoma of cecum and/or colon and/or rectum
 1701000119104,Primary adenocarcinoma of colon
 184881000119106,Primary adenocarcinoma of rectosigmoid junction
+187757001,"Malignant neoplasm, overlapping lesion of colon"
+187759003,Malignant neoplasm of colon (& NOS)
 187760008,"Malignant neoplasm of rectum, rectosigmoid junction and anus"
+187761007,Malignant neoplasm of rectum (& carcinoma)
 254582000,Adenocarcinoma of rectum
 255081007,Carcinoma of cecum
 269533000,Carcinoma of colon
@@ -42,9 +46,18 @@ code,term
 363412000,Malignant neoplasm of ascending colon
 363413005,Malignant neoplasm of splenic flexure
 363414004,Malignant neoplasm of rectosigmoid junction
+363510005,Malignant neoplasm of large intestine
 371977004,Primary malignant neoplasm of cecum
+371992003,Primary malignant neoplasm of intestinal tract
+408645001,Adenocarcinoma of large intestine
 413446001,Adenocarcinoma of cecum
+422375001,"Carcinoma of colon, stage III"
+422581008,"Carcinoma of colon, stage II"
+422985007,"Carcinoma of colon, stage IV"
 425178004,Adenocarcinoma of rectosigmoid junction
+425213009,"Carcinoma of colon, stage I"
+46811000087102,Malignant neoplasm of large intestine with hemorrhage
+635001000000108,"Malignant neoplasm of rectum, rectosigmoid junction and anus NOS"
 681601000119101,Primary adenocarcinoma of ascending colon
 681651000119102,Primary adenocarcinoma of descending colon
 700064004,Familial nonpolyposis colorectal cancer
@@ -53,14 +66,17 @@ code,term
 721699002,Primary adenocarcinoma of descending colon and splenic flexure
 722731000000100,Colorectal cancer
 737058005,Microsatellite instability-high colorectal cancer
+757351000000109,Hereditary nonpolyposis colon cancer
 781382000,Malignant neoplasm of colon and/or rectum
 93683002,Primary malignant neoplasm of ascending colon
 93761005,Primary malignant neoplasm of colon
 93771007,Primary malignant neoplasm of descending colon
 93826009,Primary malignant neoplasm of hepatic flexure of colon
+93854002,Primary malignant neoplasm of large intestine
 93980002,Primary malignant neoplasm of rectosigmoid junction
 93984006,Primary malignant neoplasm of rectum
 94006002,Primary malignant neoplasm of sigmoid colon
 94072004,Primary malignant neoplasm of splenic flexure of colon
 94105000,Primary malignant neoplasm of transverse colon
 96281000119107,Overlapping malignant neoplasm of colon and rectum
+99111000119103,Primary adenocarcinoma of intestinal tract
