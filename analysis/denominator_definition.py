@@ -1,4 +1,4 @@
-from ehrql import create_dataset, codelist_from_csv, years
+from ehrql import create_dataset, codelist_from_csv, years, days, minimum_of, case, when
 from ehrql.tables.core import (
     clinical_events,
     medications,
@@ -151,6 +151,6 @@ dataset.eth_gp2024 = eth_gp.snomedct_code.to_category(ethnicity_codes)
 dataset.define_population(
     denom_2019 | denom_2020 | denom_2021 | denom_2022 | denom_2023 | denom_2024
 )
-dataset.configure_dummy_data(population_size=10000, timeout=900)
+dataset.configure_dummy_data(population_size=14000, timeout=900)
 
 # opensafely exec ehrql:v1 generate-dataset analysis/denominator_definition.py --output output/dataset_denominator.csv.gz

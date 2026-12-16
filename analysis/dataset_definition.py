@@ -1,4 +1,4 @@
-from ehrql import create_dataset, codelist_from_csv, years
+from ehrql import create_dataset, codelist_from_csv, years, days, minimum_of, case, when
 from ehrql.tables.core import (
     clinical_events,
     medications,
@@ -114,8 +114,9 @@ hb_event = (
 index_hb = (
     hb_event
     .sort_by(
-        (hb_event.date - index_fit_date).abs(),
+        (hb_event.date - index_fit_date).days.absolute(),
         hb_event.date,
+        -hb_event.numeric_value,
     )
     .first_for_patient()
 )
@@ -124,7 +125,7 @@ index_hb_value = index_hb.numeric_value
 index_hb_code = index_hb.snomedct_code
 index_hb_date = index_hb.date
 index_hb_ub = index_hb.upper_bound
-index_hb_lb = index_hb.lower_bount
+index_hb_lb = index_hb.lower_bound
 hb_comparator = index_hb.comparator
 
 ## Mean corpuscular volume
@@ -138,8 +139,9 @@ mcv_event = (
 index_mcv = (
     mcv_event
     .sort_by(
-        (mcv_event.date - index_fit_date).abs(),
+        (mcv_event.date - index_fit_date).days.absolute(),
         mcv_event.date,
+        -mcv_event.numeric_value,
     )
     .first_for_patient()
 )
@@ -148,7 +150,7 @@ index_mcv_value = index_mcv.numeric_value
 index_mcv_code = index_mcv.snomedct_code
 index_mcv_date = index_mcv.date
 index_mcv_ub = index_mcv.upper_bound
-index_mcv_lb = index_mcv.lower_bount
+index_mcv_lb = index_mcv.lower_bound
 mcv_comparator = index_mcv.comparator
 
 ## Platelets
@@ -162,8 +164,9 @@ plt_event = (
 index_plt = (
     plt_event
     .sort_by(
-        (plt_event.date - index_fit_date).abs(),
+        (plt_event.date - index_fit_date).days.absolute(),
         plt_event.date,
+        -plt_event.numeric_value,
     )
     .first_for_patient()
 )
@@ -172,7 +175,7 @@ index_plt_value = index_plt.numeric_value
 index_plt_code = index_plt.snomedct_code
 index_plt_date = index_plt.date
 index_plt_ub = index_plt.upper_bound
-index_plt_lb = index_plt.lower_bount
+index_plt_lb = index_plt.lower_bound
 plt_comparator = index_plt.comparator
 
 # Define eligibility criteria

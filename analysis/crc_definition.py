@@ -1,4 +1,4 @@
-from ehrql import create_dataset, codelist_from_csv, years, minimum_of, case, when
+from ehrql import create_dataset, codelist_from_csv, years, days, minimum_of, case, when
 from ehrql.tables.core import (
     clinical_events,
     medications,
@@ -51,6 +51,7 @@ crc_smcodes = codelist_from_csv(
 
 study_start_date = "2019-01-01"
 study_end_date = "2024-12-31"
+follow_up_end_date = "2025-12-31"
 
 dataset = create_dataset()
 
@@ -58,7 +59,7 @@ dataset = create_dataset()
 pc_crc = clinical_events.where(
     clinical_events.snomedct_code.is_in(crc_smcodes)
 ).where(
-    clinical_events.date.is_on_or_before(study_end_date)
+    clinical_events.date.is_on_or_before(follow_up_end_date)
 ).sort_by(
     clinical_events.date
 ).first_for_patient()
@@ -68,15 +69,16 @@ dataset.pc_date = pc_crc.date
 hes_crc = apcs.where(
     apcs.all_diagnoses.contains_any_of(crc_icdcodes)
 ).where(
-    apcs.admission_date.is_on_or_before(study_end_date)
+    apcs.admission_date.is_on_or_before(follow_up_end_date)
 ).sort_by(
     apcs.admission_date
 ).first_for_patient()
 dataset.hes_date = hes_crc.admission_date
 
 # 3. ONS CRC
-dataset.ons_crc = ons_deaths.cause_of_death_is_in(
-    crc_icdcodes
+dataset.ons_crc = (
+    ons_deaths.cause_of_death_is_in(crc_icdcodes)
+    & ons_deaths.date.is_on_or_before(follow_up_end_date)
 )
 dataset.ons_date = case(
     when(dataset.ons_crc).then(ons_deaths.date)
@@ -107,6 +109,6 @@ eligible_cohort = (
 )
 
 dataset.define_population(eligible_cohort)
-dataset.configure_dummy_data(population_size=10000, timeout=900)
+dataset.configure_dummy_data(population_size=15000, timeout=900)
 
 # opensafely exec ehrql:v1 generate-dataset analysis/crc_definition.py --output output/dataset_crc.csv.gz
