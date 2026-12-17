@@ -92,12 +92,18 @@ actions:
         fitp: output/ta8/ta8_fit_positive_graph.png
         fit_all: output/ta8/ta8_demographic_table.html
 
-  test_analysis_9_crc_management:
-    run: r:v2 analysis/test_analysis_9_crc_management.R
+  test_analysis_9_death:
+    run: r:v2 analysis/test_analysis_9_death.R
+    needs: [test_analysis_8_test_cohort_2]
+    outputs:
+      moderately_sensitive: {}
+
+  test_analysis_10_crc_management:
+    run: r:v2 analysis/test_analysis_10_crc_management.R
     needs: [generate_crc, test_analysis_8_test_cohort_2]
     outputs:
       moderately_sensitive:
-        fit_all: output/ta9/ta9_demographic_table.html
+        fit_all: output/ta10/ta10_demographic_table.html
   
 
   generate_dataset_value_null:

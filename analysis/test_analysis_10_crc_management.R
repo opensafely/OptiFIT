@@ -4,7 +4,7 @@ library("ggplot2")
 library(xtable)
 library(lubridate)
 rnd <- function(x) as.integer(round(x / 10) * 10)
-dir.create("output/ta9", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/ta10", recursive = TRUE, showWarnings = FALSE)
 fit <- readRDS("output/managed_data_2_removed_zero_north_east_and_west_midlands.rds")
 crc <- data.table::fread(here::here("output", "dataset_crc.csv.gz"))
 
@@ -93,6 +93,6 @@ print(
   xtable(fit_all),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta9/ta9_demographic_table.html"
+  file = "output/ta10/ta10_demographic_table.html"
 )
 
