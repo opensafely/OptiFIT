@@ -3,6 +3,7 @@ library(data.table)
 library("ggplot2")
 library(xtable)
 library(lubridate)
+rnd <- function(x) as.integer(round(x / 10) * 10)
 dir.create("output/ta9", recursive = TRUE, showWarnings = FALSE)
 fit <- readRDS("output/managed_data_2_removed_zero_north_east_and_west_midlands.rds")
 crc <- data.table::fread(here::here("output", "dataset_crc.csv.gz"))
@@ -36,3 +37,62 @@ fit[crc1y == TRUE, .(
   earliest_crc_date = min(crc_date, na.rm = TRUE),
   latest_crc_date = max(crc_date, na.rm = TRUE)
 )]
+
+###################################################
+#recreate table 1 with CRC
+
+make_tab <- function(dt, var) {
+  dt[, {
+    n_false <- sum(fit10 == FALSE, na.rm = TRUE)
+    n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
+    n_crc1y <- sum(crc1y == TRUE, na.rm = TRUE)
+    .(
+      overall        = rnd(.N),
+      overall_colpct = round(.N / nrow(dt) * 100, 1),
+      fitn           = rnd(n_false),
+      fitn_rowpct    = round(n_false / (n_false + n_true) * 100, 1),
+      fitp           = rnd(n_true),
+      fitp_rowpct    = round(n_true / (n_false + n_true) * 100, 1),
+      crc1y          = rnd(n_crc1y),
+      crc1y_rowpct   = round(n_crc1y / .N * 100, 1)
+    )
+  }, keyby = var][
+    , `:=`(variable = var, level = as.character(get(var)))
+  ][
+    , c("variable", "level", "overall", "overall_colpct",
+        "fitn", "fitn_rowpct", "fitp", "fitp_rowpct",
+        "crc1y", "crc1y_rowpct"), with = FALSE
+  ]
+}
+
+vars <- c("fityear", "gender", "age_cat", "region", "eth_grp", "imd5")
+
+fit_all <- rbindlist(lapply(vars, make_tab, dt = fit))
+total <- fit[, {
+  n_false <- sum(fit10 == FALSE, na.rm = TRUE)
+  n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
+  n_crc1y <- sum(crc1y == TRUE, na.rm = TRUE)
+  
+  .(
+    variable = "Total",
+    level = "",
+    overall = rnd(.N),
+    overall_colpct = 100,
+    fitn = rnd(n_false),
+    fitn_rowpct = round(n_false / (n_false + n_true) * 100, 1),
+    fitp = rnd(n_true),
+    fitp_rowpct = round(n_true / (n_false + n_true) * 100, 1),
+    crc1y = rnd(n_crc1y),
+    crc1y_rowpct = round(n_crc1y / .N * 100, 1)
+  )
+}]
+
+fit_all <- rbindlist(list(total, fit_all))
+fit_all
+print(
+  xtable(fit_all),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/ta9/ta9_demographic_table.html"
+)
+
