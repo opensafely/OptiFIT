@@ -13,6 +13,9 @@ fit <- readRDS("output/managed_data_2_removed_zero_north_east_and_west_midlands.
 fit[!is.na(ddate), .N]
 fit[!is.na(ons_ddate), .N]
 
+fit[!is.na(ddate) & is.na(ons_ddate), .N]
+fit[is.na(ddate) & !is.na(ons_ddate), .N]
+
 # Patients with both dates available
 death_compare <- fit[
   !is.na(ddate) & !is.na(ons_ddate),
@@ -90,3 +93,73 @@ death_compare[, .(
 death_compare[
   order(-abs_diff)
 ][1:20]
+
+setnames(fit, "ddate", "gp_ddate")
+fit[!is.na(ons_ddate), ddate := ons_ddate]
+fit[is.na(ons_ddate) & !is.na(gp_ddate), ddate := gp_ddate]
+
+fit[, death1y := !is.na(ddate) &
+      ddate <= as.IDate(as.Date(fitdate) %m+% lubridate::years(1))]
+
+saveRDS(fit, "output/managed_data_3_death.rds")
+#fit <- readRDS("managed_data_3_death.rds")
+
+fit[!is.na(ddate) & ddate <= fitdate, .N]
+death_fit <- fit[
+  !is.na(ddate),
+  .(
+    ddate,
+    fitdate,
+    diff_days = as.integer(fitdate - ddate)
+  )
+]
+
+death_fit[, diff_group := cut(
+  diff_days,
+  breaks = c(-Inf, -365, -180, -90, -30, -7, -1, 0, 7, 30, 90, 180, 365, Inf),
+  labels = c(
+    "FIT >365 days after death",
+    "FIT 181-365 days after death",
+    "FIT 91-180 days after death",
+    "FIT 31-90 days after death",
+    "FIT 8-30 days after death",
+    "FIT 1-7 days after death",
+    "Same day",
+    "Death 1-7 days after FIT",
+    "Death 8-30 days after FIT",
+    "Death 31-90 days after FIT",
+    "Death 91-180 days after FIT",
+    "Death 181-365 days after FIT",
+    "Death >365 days after FIT"
+  )
+)]
+
+death_fit[, .(
+  n = .N,
+  pct = round(.N / nrow(death_fit) * 100, 2)
+), by = diff_group][order(diff_group)]
+
+death_fit[
+  diff_days < 0
+][order(diff_days)][1:30]
+
+fit[
+  !is.na(ddate) & ddate <= fitdate,
+  .(
+    n = .N,
+    median_days = as.numeric(median(as.integer(fitdate - ddate))),
+    max_days = max(as.integer(fitdate - ddate))
+  ),
+  by = fityear
+][order(fityear)]
+
+death_fit[, .(
+  total = .N,
+  before_fit = sum(diff_days > 0),
+  same_day = sum(diff_days == 0),
+  after_fit = sum(diff_days < 0),
+  median_days = median(diff_days),
+  mean_days = mean(diff_days),
+  min_days = min(diff_days),
+  max_days = max(diff_days)
+)]

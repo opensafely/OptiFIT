@@ -96,12 +96,16 @@ actions:
     run: r:v2 analysis/test_analysis_9_death.R
     needs: [test_analysis_8_test_cohort_2]
     outputs:
+      highly_sensitive:
+        dataset: output/managed_data_3_death.rds
       moderately_sensitive: {}
 
   test_analysis_10_crc_management:
     run: r:v2 analysis/test_analysis_10_crc_management.R
-    needs: [generate_crc, test_analysis_8_test_cohort_2]
+    needs: [generate_crc, test_analysis_9_death]
     outputs:
+      highly_sensitive:
+        dataset: output/managed_data_4_crc.rds
       moderately_sensitive:
         fit_all: output/ta10/ta10_demographic_table.html
   
