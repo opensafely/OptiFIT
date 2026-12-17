@@ -13,7 +13,7 @@ fit[crc, crc_date := i.crc_date, on = "patient_id"]
 
 fit[is.na(crc_date), .N]
 fit[crc_date < fitdate, .N]
-fit <- fit[is.na(crc_date) | crc_date < fitdate]
+fit <- fit[is.na(crc_date) | crc_date >= fitdate]
 fit[, crc1y := !is.na(crc_date) &
       crc_date <= as.IDate(as.Date(fitdate) %m+% lubridate::years(1))]
 fit[, .N, keyby=crc1y]
