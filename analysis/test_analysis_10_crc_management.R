@@ -163,3 +163,5 @@ crc_death_compare[, .(
 ), by = diff_group]
 
 crc_death_compare[order(-abs_diff)][1:20]
+
+crc_death_compare[diff_days >0, .N, keyby=diff_days]

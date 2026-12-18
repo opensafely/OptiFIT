@@ -163,3 +163,5 @@ death_fit[, .(
   min_days = min(diff_days),
   max_days = max(diff_days)
 )]
+
+death_fit[diff_days >0, .N, keyby=diff_days]
