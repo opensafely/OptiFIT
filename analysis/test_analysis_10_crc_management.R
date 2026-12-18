@@ -31,6 +31,26 @@ fit[crc1y == TRUE, .(
   latest_crc_date = max(crc_date, na.rm = TRUE)
 )]
 
+crc_death_compare <- fit[
+  !is.na(crc_date) & !is.na(ddate),
+  .(
+    crc_date,
+    ddate,
+    diff_days = as.integer(crc_date - ddate)
+  )
+]
+
+crc_death_compare[, .(
+  total = .N,
+  same_date = sum(diff_days == 0),
+  crc_date_before_death = sum(diff_days < 0),
+  crc_date_after_death = sum(diff_days > 0)
+)]
+
+crc_death_compare[diff_days >0, .N, keyby=diff_days]
+
+#few crc occurs after death should be considered NA
+fit[!is.na(crc_date) & !is.na(ddate) & crc_date > ddate, crc_date := as.Date(NA)]
 
 saveRDS(fit, "output/managed_data_4_crc.rds")
 #fit <- readRDS("managed_data_4_crc.rds")
@@ -100,68 +120,3 @@ print(
   file = "output/ta10/ta10_demographic_table.html"
 )
 
-
-
-####################################
-crc_death_compare <- fit[
-  !is.na(crc_date) & !is.na(ddate),
-  .(
-    crc_date,
-    ddate,
-    diff_days = as.integer(crc_date - ddate)
-  )
-]
-
-crc_death_compare[, .(
-  total = .N,
-  same_date = sum(diff_days == 0),
-  crc_date_before_death = sum(diff_days < 0),
-  crc_date_after_death = sum(diff_days > 0)
-)]
-
-crc_death_compare[, .(
-  n = .N,
-  median_days = median(diff_days),
-  mean_days = mean(diff_days),
-  min_days = min(diff_days),
-  q25 = quantile(diff_days, 0.25),
-  q75 = quantile(diff_days, 0.75),
-  max_days = max(diff_days)
-)]
-
-crc_death_compare[, abs_diff := abs(diff_days)]
-
-crc_death_compare[, .(
-  same_day = sum(abs_diff == 0),
-  within_1_day = sum(abs_diff <= 1),
-  within_7_days = sum(abs_diff <= 7),
-  within_30_days = sum(abs_diff <= 30),
-  within_90_days = sum(abs_diff <= 90),
-  within_180_days = sum(abs_diff <= 180),
-  within_365_days = sum(abs_diff <= 365),
-  more_than_365_days = sum(abs_diff > 365)
-)]
-
-crc_death_compare[, diff_group := cut(
-  abs_diff,
-  breaks = c(-Inf, 0, 1, 7, 30, 90, 180, 365, Inf),
-  labels = c(
-    "Same date",
-    "1 day",
-    "2-7 days",
-    "8-30 days",
-    "31-90 days",
-    "91-180 days",
-    "181-365 days",
-    ">365 days"
-  )
-)]
-
-crc_death_compare[, .(
-  n = .N,
-  pct = round(.N / nrow(crc_death_compare) * 100, 1)
-), by = diff_group]
-
-crc_death_compare[order(-abs_diff)][1:20]
-
-crc_death_compare[diff_days >0, .N, keyby=diff_days]
