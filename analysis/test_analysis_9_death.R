@@ -94,6 +94,8 @@ death_compare[
   order(-abs_diff)
 ][1:20]
 
+######################################
+# Create ddate
 setnames(fit, "ddate", "gp_ddate")
 fit[!is.na(ons_ddate), ddate := ons_ddate]
 fit[is.na(ons_ddate) & !is.na(gp_ddate), ddate := gp_ddate]
@@ -101,8 +103,6 @@ fit[is.na(ons_ddate) & !is.na(gp_ddate), ddate := gp_ddate]
 fit[, death1y := !is.na(ddate) &
       ddate <= as.IDate(as.Date(fitdate) %m+% lubridate::years(1))]
 
-saveRDS(fit, "output/managed_data_3_death.rds")
-#fit <- readRDS("managed_data_3_death.rds")
 
 fit[!is.na(ddate) & ddate <= fitdate, .N]
 death_fit <- fit[
@@ -118,19 +118,19 @@ death_fit[, diff_group := cut(
   diff_days,
   breaks = c(-Inf, -365, -180, -90, -30, -7, -1, 0, 7, 30, 90, 180, 365, Inf),
   labels = c(
-    "FIT >365 days after death",
-    "FIT 181-365 days after death",
-    "FIT 91-180 days after death",
-    "FIT 31-90 days after death",
-    "FIT 8-30 days after death",
-    "FIT 1-7 days after death",
+    "FIT >365 days before death",
+    "FIT 181-365 days before death",
+    "FIT 91-180 days before death",
+    "FIT 31-90 days before death",
+    "FIT 8-30 days before death",
+    "FIT 1-7 days before death",
     "Same day",
-    "Death 1-7 days after FIT",
-    "Death 8-30 days after FIT",
-    "Death 31-90 days after FIT",
-    "Death 91-180 days after FIT",
-    "Death 181-365 days after FIT",
-    "Death >365 days after FIT"
+    "FIT 1-7 days after death",
+    "FIT 8-30 days after death",
+    "FIT 31-90 days after death",
+    "FIT 91-180 days after death",
+    "FIT 181-365 days after death",
+    "FIT >365 days after death"
   )
 )]
 
@@ -164,4 +164,10 @@ death_fit[, .(
   max_days = max(diff_days)
 )]
 
-death_fit[diff_days >0, .N, keyby=diff_days]
+death_fit[diff_days > 0, .N, keyby=diff_days]
+
+#few patients with fit after death should be excluded
+fit <- fit[is.na(ddate) | ddate >= fitdate]
+
+saveRDS(fit, "output/managed_data_3_death.rds")
+#fit <- readRDS("managed_data_3_death.rds")
