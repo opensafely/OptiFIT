@@ -109,6 +109,12 @@ actions:
       moderately_sensitive:
         fit_all: output/ta10/ta10_demographic_table.html
   
+  test_analysis_11_hb_check:
+    run: r:v2 analysis/test_analysis_11_hb_check.R
+    needs: [test_analysis_10_crc_management]
+    outputs:
+      moderately_sensitive: {}
+
 
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz

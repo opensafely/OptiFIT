@@ -53,7 +53,7 @@ crc_death_compare[diff_days >0, .N, keyby=diff_days]
 fit[!is.na(crc_date) & !is.na(ddate) & crc_date > ddate, crc_date := as.Date(NA)]
 
 saveRDS(fit, "output/managed_data_4_crc.rds")
-#fit <- readRDS("managed_data_4_crc.rds")
+#fit <- readRDS("output/managed_data_4_crc.rds")
 
 ###################################################
 #recreate table 1 with CRC
