@@ -13,7 +13,7 @@ hbcheck[, .(
   total = .N,
   hb_date = sum(!is.na(index_hb_date)),
   hb_value = sum(!is.na(index_hb_value)),
-  hb_comparator = sum(hb_comparator == ""),
+  hb_comparator = sum(hb_comparator != ""),
   hb_lb = sum(!is.na(index_hb_lb)),
   hb_ub = sum(!is.na(index_hb_ub))
 )]
