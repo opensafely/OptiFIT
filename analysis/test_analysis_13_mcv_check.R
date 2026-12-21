@@ -119,7 +119,7 @@ mcvcheck[index_mcv_value <20, .N, keyby=index_mcv_value]
 mcvcheck[index_mcv_value >150, .N, keyby=index_mcv_value]
 mcvcheck[index_mcv_value < 20,
          .N, keyby = index_mcv_code][order(-N)]
-mcvcheck[index_mcv_value < 20 & index_mcv_value > 0, .N, keyby.(index_mcv_value, index_mcv_code)]        
+mcvcheck[index_mcv_value < 20 & index_mcv_value > 0, .N, keyby=.(index_mcv_value, index_mcv_code)]        
 
 mcvcheck[index_mcv_value > 150,
          .N, keyby = index_mcv_code][order(-N)]
