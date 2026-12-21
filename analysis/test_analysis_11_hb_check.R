@@ -157,24 +157,25 @@ hbcheck[, .(
 
 
 # 11. Potential unit anomalies
-hbcheck[, hb_unit_flag := fcase(
-  is.na(index_hb_value), "Missing",
-  index_hb_value > 0 & index_hb_value < 30, "Potential g/dL or mmol/L",
-  index_hb_value >= 30 & index_hb_value < 60, "Very low - investigate",
-  index_hb_value >= 60 & index_hb_value <= 200, "Potential g/L",
-  index_hb_value > 200 & index_hb_value <= 250, "High - investigate",
-  index_hb_value > 250, "Extreme - investigate"
-),
+hbcheck[, hb_unit_flag := factor(
+  fcase(
+    is.na(index_hb_value), "Missing",
+    index_hb_value <= 0, "Zero or negative - investigate",
+    index_hb_value > 0 & index_hb_value < 30, "Potential g/dL or mmol/L",
+    index_hb_value >= 30 & index_hb_value < 60, "Very low - investigate",
+    index_hb_value >= 60 & index_hb_value <= 200, "Potential g/L",
+    index_hb_value > 200 & index_hb_value <= 250, "High - investigate",
+    index_hb_value > 250, "Extreme - investigate"
+  ),
   levels = c(
     "Missing",
     "Zero or negative - investigate",
+    "Potential g/dL or mmol/L",
     "Very low - investigate",
-    "Low - investigate",
-    "Below typical range",
-    "Potential x10^9/L",
+    "Potential g/L",
     "High - investigate",
-    "Very high - investigate",
     "Extreme - investigate"
+  )
 )]
 
 hbcheck[, .(
