@@ -133,8 +133,17 @@ actions:
     outputs:
       moderately_sensitive: {}
 
-  test_analysis_14_follow_up:
-    run: r:v2 analysis/test_analysis_14_follow_up.R
+  test_analysis_14_manage_blood_test:
+    run: r:v2 analysis/test_analysis_14_manage_blood_test.R
+    needs: [test_analysis_10_crc_management]
+    outputs:
+      highly_sensitive:
+        dataset: output/managed_data_5_complete_case.rds
+      moderately_sensitive:
+        fit_all: output/ta14/ta14_demographic_table.html
+
+  test_analysis_15_follow_up:
+    run: r:v2 analysis/test_analysis_15_follow_up.R
     needs: [generate_follow_up_cohort]
     outputs:
       moderately_sensitive: {}
