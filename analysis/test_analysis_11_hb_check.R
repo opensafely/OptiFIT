@@ -111,9 +111,10 @@ hbcheck[, hb_cat := factor(
 )]
 hbcheck[index_hb_value < 30, .N, keyby=index_hb_value]
 hbcheck[index_hb_value < 30,
-         .N, keyby = index_mcv_code][order(-N)]
+         .N, keyby = index_hb_code][order(-N)]
 hbcheck[index_hb_value > 250, .(
     index_hb_value,
+    index_hb_code,
     hb_comparator,
     index_hb_lb,
     index_hb_ub
