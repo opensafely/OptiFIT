@@ -9,8 +9,6 @@ fit <- readRDS("output/managed_data_4_crc.rds")
 
 mcvcheck <- copy(fit)
 
-mcvcheck[, .N, by = .(index_plt_lb, index_plt_ub)][order(index_plt_lb, index_plt_ub)]
-
 # 1. Data completeness
 mcvcheck[, .(
   total = .N,
@@ -24,6 +22,64 @@ mcvcheck[, .(
 # 2. Date and value completeness
 mcvcheck[!is.na(index_mcv_date) & is.na(index_mcv_value), .N]
 mcvcheck[!is.na(index_mcv_value) & is.na(index_mcv_date), .N]
+
+hbcheck[!is.na(hb_fit_diff), .(
+  n = .N,
+  min = min(hb_fit_diff),
+  p1 = quantile(hb_fit_diff, 0.01),
+  p5 = quantile(hb_fit_diff, 0.05),
+  p25 = quantile(hb_fit_diff, 0.25),
+  median = median(hb_fit_diff),
+  mean = mean(hb_fit_diff),
+  p75 = quantile(hb_fit_diff, 0.75),
+  p95 = quantile(hb_fit_diff, 0.95),
+  p99 = quantile(hb_fit_diff, 0.99),
+  max = max(hb_fit_diff),
+  sd = sd(hb_fit_diff)
+)]
+
+# 3. Check date to FIT
+mcvcheck[, mcv_fit_diff := as.integer(index_mcv_date - fitdate)]
+## Summary distribution
+hbcheck[, hb_fit_group := factor(
+  fcase(
+    is.na(hb_fit_diff), "Missing",
+    hb_fit_diff < -365, ">365 days before FIT",
+    hb_fit_diff < -180, "181-365 days before FIT",
+    hb_fit_diff < -90, "91-180 days before FIT",
+    hb_fit_diff < -30, "31-90 days before FIT",
+    hb_fit_diff < -7, "8-30 days before FIT",
+    hb_fit_diff < 0, "1-7 days before FIT",
+    hb_fit_diff == 0, "Same day",
+    hb_fit_diff <= 7, "1-7 days after FIT",
+    hb_fit_diff <= 30, "8-30 days after FIT",
+    hb_fit_diff <= 90, "31-90 days after FIT",
+    hb_fit_diff <= 180, "91-180 days after FIT",
+    hb_fit_diff <= 365, "181-365 days after FIT",
+    default = ">365 days after FIT"
+  ),
+  levels = c(
+    "Missing",
+    ">365 days before FIT",
+    "181-365 days before FIT",
+    "91-180 days before FIT",
+    "31-90 days before FIT",
+    "8-30 days before FIT",
+    "1-7 days before FIT",
+    "Same day",
+    "1-7 days after FIT",
+    "8-30 days after FIT",
+    "31-90 days after FIT",
+    "91-180 days after FIT",
+    "181-365 days after FIT",
+    ">365 days after FIT"
+  )
+)]
+
+hbcheck[, .(
+  n = .N,
+  pct = round(.N / nrow(hbcheck) * 100, 2)
+), keyby = hb_fit_group]
 
 # 3. Distribution of MCV values
 mcvcheck[!is.na(index_mcv_value), .(
@@ -86,7 +142,12 @@ mcvcheck[!is.na(index_mcv_ub), .(
   max = max(index_mcv_ub)
 )]
 
-# 8. Compare MCV values against reference bounds
+# 9. Reference-bound combinations
+mcvcheck[, .N, by = .(index_mcv_lb, index_mcv_ub)][
+  order(index_mcv_lb, index_mcv_ub)
+]
+
+# 10. Compare MCV values against reference bounds
 mcvcheck[, mcv_bound_status := fcase(
   is.na(index_mcv_value), "Missing MCV",
   is.na(index_mcv_lb) | is.na(index_mcv_ub), "Missing bounds",
@@ -100,7 +161,7 @@ mcvcheck[, .(
   pct = round(.N / sum(.N) * 100, 2)
 ), by = mcv_bound_status][order(-n)]
 
-# 9. Potential unit anomalies
+# 11. Potential unit anomalies
 mcvcheck[, mcv_unit_flag := fcase(
   is.na(index_mcv_value), "Missing",
   index_mcv_value <= 0, "Zero or negative - investigate",
@@ -118,7 +179,3 @@ mcvcheck[, .(
   pct = round(.N / sum(.N) * 100, 2)
 ), by = mcv_unit_flag][order(-n)]
 
-# 10. Reference-bound combinations
-mcvcheck[, .N, by = .(index_mcv_lb, index_mcv_ub)][
-  order(index_mcv_lb, index_mcv_ub)
-]
