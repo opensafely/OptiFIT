@@ -117,6 +117,10 @@ mcvcheck[, .(
 ), keyby = mcv_cat]
 mcvcheck[index_mcv_value <20, .N, keyby=index_mcv_value]
 mcvcheck[index_mcv_value >150, .N, keyby=index_mcv_value]
+mcvcheck[index_mcv_value < 20,
+         .N, keyby = index_mcv_code][order(-N)]
+mcvcheck[index_mcv_value > 150,
+         .N, keyby = index_mcv_code][order(-N)]
 
 # 6. MCV comparators
 mcvcheck[, .N, by = mcv_comparator][order(-N)]
