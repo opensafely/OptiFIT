@@ -115,20 +115,8 @@ mcvcheck[, .(
   n = .N,
   pct = round(.N / sum(.N) * 100, 2)
 ), keyby = mcv_cat]
-mcvcheck[index_mcv_value <20, .(
-    index_hb_value,
-    hb_comparator,
-    index_hb_lb,
-    index_hb_ub,
-    index_hb_date
-  ), keyby=index_mcv_value]
-mcvcheck[index_mcv_value >150, .(
-    index_hb_value,
-    hb_comparator,
-    index_hb_lb,
-    index_hb_ub,
-    index_hb_date
-  ), keyby=index_mcv_value]
+mcvcheck[index_mcv_value <20, .N keyby=index_mcv_value]
+mcvcheck[index_mcv_value >150, N, keyby=index_mcv_value]
 
 # 6. MCV comparators
 mcvcheck[, .N, by = mcv_comparator][order(-N)]
