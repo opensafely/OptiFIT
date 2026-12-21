@@ -144,8 +144,8 @@ hbcheck[!is.na(index_hb_ub), .(
 )]
 
 # 9. Reference-bound combinations
-hbcheck[, .N, by = .(index_hb_lb, index_hb_ub)][
-  order(index_hb_lb, index_hb_ub)]
+#hbcheck[, .N, by = .(index_hb_lb, index_hb_ub)][
+#  order(index_hb_lb, index_hb_ub)]
 
 
 # 10. Compare hb values against reference bounds

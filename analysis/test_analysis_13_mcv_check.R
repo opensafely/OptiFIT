@@ -140,9 +140,8 @@ mcvcheck[!is.na(index_mcv_ub), .(
 )]
 
 # 9. Reference-bound combinations
-mcvcheck[, .N, by = .(index_mcv_lb, index_mcv_ub)][
-  order(index_mcv_lb, index_mcv_ub)
-]
+#mcvcheck[, .N, by = .(index_mcv_lb, index_mcv_ub)][
+#  order(index_mcv_lb, index_mcv_ub)]
 
 # 10. Compare MCV values against reference bounds
 mcvcheck[, mcv_bound_status := fcase(
