@@ -18,6 +18,12 @@ actions:
     outputs:
       highly_sensitive:
         dataset: output/dataset_crc.csv.gz
+  
+  generate_follow_up_cohort:
+    run: ehrql:v1 generate-dataset analysis/follow_up_definition.py --output output/dataset_follow_up.csv.gz
+    outputs:
+      highly_sensitive:
+        dataset: output/dataset_follow_up.csv.gz
 
   test_analysis_1_test_cohort_1:
     run: r:v2 analysis/test_analysis_1_test_cohort_1.R
