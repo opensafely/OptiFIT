@@ -112,6 +112,7 @@ hbcheck[, hb_cat := factor(
 hbcheck[index_hb_value < 30, .N, keyby=index_hb_value]
 hbcheck[index_hb_value < 30,
          .N, keyby = index_hb_code][order(-N)]
+hbcheck[index_hb_value < 30 & index_hb_value > 0, .N, keyby=.(index_hb_value, index_hb_code)]         
 hbcheck[index_hb_value > 250, .(
     index_hb_value,
     index_hb_code,
