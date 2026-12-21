@@ -136,10 +136,12 @@ hbcheck[!is.na(index_hb_ub), .(
   max = max(index_hb_ub)
 )]
 
-hbcheck[, .N, by = .(index_hb_lb, index_hb_ub)][order(index_hb_lb, index_hb_ub)]
+# 9. Reference-bound combinations
+hbcheck[, .N, by = .(index_hb_lb, index_hb_ub)][
+  order(index_hb_lb, index_hb_ub)]
 
 
-# 9. Compare platelet values against reference bounds
+# 10. Compare hb values against reference bounds
 hbcheck[, hb_bound_status := fcase(
   is.na(index_hb_value), "Missing Hb",
   is.na(index_hb_lb) | is.na(index_hb_ub), "Missing bounds",
@@ -154,7 +156,7 @@ hbcheck[, .(
 ), by = hb_bound_status][order(-n)]
 
 
-# 10. Potential unit anomalies
+# 11. Potential unit anomalies
 hbcheck[, hb_unit_flag := fcase(
   is.na(index_hb_value), "Missing",
   index_hb_value > 0 & index_hb_value < 30, "Potential g/dL or mmol/L",
@@ -162,6 +164,17 @@ hbcheck[, hb_unit_flag := fcase(
   index_hb_value >= 60 & index_hb_value <= 200, "Potential g/L",
   index_hb_value > 200 & index_hb_value <= 250, "High - investigate",
   index_hb_value > 250, "Extreme - investigate"
+),
+  levels = c(
+    "Missing",
+    "Zero or negative - investigate",
+    "Very low - investigate",
+    "Low - investigate",
+    "Below typical range",
+    "Potential x10^9/L",
+    "High - investigate",
+    "Very high - investigate",
+    "Extreme - investigate"
 )]
 
 hbcheck[, .(

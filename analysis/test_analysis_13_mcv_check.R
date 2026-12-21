@@ -23,39 +23,36 @@ mcvcheck[, .(
 mcvcheck[!is.na(index_mcv_date) & is.na(index_mcv_value), .N]
 mcvcheck[!is.na(index_mcv_value) & is.na(index_mcv_date), .N]
 
-hbcheck[!is.na(hb_fit_diff), .(
-  n = .N,
-  min = min(hb_fit_diff),
-  p1 = quantile(hb_fit_diff, 0.01),
-  p5 = quantile(hb_fit_diff, 0.05),
-  p25 = quantile(hb_fit_diff, 0.25),
-  median = median(hb_fit_diff),
-  mean = mean(hb_fit_diff),
-  p75 = quantile(hb_fit_diff, 0.75),
-  p95 = quantile(hb_fit_diff, 0.95),
-  p99 = quantile(hb_fit_diff, 0.99),
-  max = max(hb_fit_diff),
-  sd = sd(hb_fit_diff)
-)]
-
 # 3. Check date to FIT
 mcvcheck[, mcv_fit_diff := as.integer(index_mcv_date - fitdate)]
 ## Summary distribution
-hbcheck[, hb_fit_group := factor(
+mcvcheck[!is.na(mcv_fit_diff), .(
+  n = .N,
+  min = min(mcv_fit_diff),
+  p1 = quantile(mcv_fit_diff, 0.01),
+  p5 = quantile(mcv_fit_diff, 0.05),
+  p25 = quantile(mcv_fit_diff, 0.25),
+  median = median(mcv_fit_diff),
+  mean = mean(mcv_fit_diff),
+  p75 = quantile(mcv_fit_diff, 0.75),
+  p95 = quantile(mcv_fit_diff, 0.95),
+  p99 = quantile(mcv_fit_diff, 0.99),
+  max = max(mcv_fit_diff),
+  sd = sd(mcv_fit_diff)
+)]
+
+mcvcheck[, mcv_fit_group := factor(
   fcase(
-    is.na(hb_fit_diff), "Missing",
-    hb_fit_diff < -365, ">365 days before FIT",
-    hb_fit_diff < -180, "181-365 days before FIT",
-    hb_fit_diff < -90, "91-180 days before FIT",
-    hb_fit_diff < -30, "31-90 days before FIT",
-    hb_fit_diff < -7, "8-30 days before FIT",
-    hb_fit_diff < 0, "1-7 days before FIT",
-    hb_fit_diff == 0, "Same day",
-    hb_fit_diff <= 7, "1-7 days after FIT",
-    hb_fit_diff <= 30, "8-30 days after FIT",
-    hb_fit_diff <= 90, "31-90 days after FIT",
-    hb_fit_diff <= 180, "91-180 days after FIT",
-    hb_fit_diff <= 365, "181-365 days after FIT",
+    is.na(mcv_fit_diff), "Missing",
+    mcv_fit_diff < -365, ">365 days before FIT",
+    mcv_fit_diff < -180, "181-365 days before FIT",
+    mcv_fit_diff < -90, "91-180 days before FIT",
+    mcv_fit_diff < -30, "31-90 days before FIT",
+    mcv_fit_diff < -7, "8-30 days before FIT",
+    mcv_fit_diff < 0, "1-7 days before FIT",
+    mcv_fit_diff == 0, "Same day",
+    mcv_fit_diff <= 14, "1-14 days after FIT",
+    mcv_fit_diff <= 365, "15-365 days after FIT",
     default = ">365 days after FIT"
   ),
   levels = c(
@@ -67,21 +64,18 @@ hbcheck[, hb_fit_group := factor(
     "8-30 days before FIT",
     "1-7 days before FIT",
     "Same day",
-    "1-7 days after FIT",
-    "8-30 days after FIT",
-    "31-90 days after FIT",
-    "91-180 days after FIT",
-    "181-365 days after FIT",
+    "1-14 days after FIT",
+    "15-365 days after FIT",
     ">365 days after FIT"
   )
 )]
 
-hbcheck[, .(
+mcvcheck[, .(
   n = .N,
-  pct = round(.N / nrow(hbcheck) * 100, 2)
-), keyby = hb_fit_group]
+  pct = round(.N / nrow(mcvcheck) * 100, 2)
+), keyby = mcv_fit_group]
 
-# 3. Distribution of MCV values
+# 4. Distribution of MCV values
 mcvcheck[!is.na(index_mcv_value), .(
   n = .N,
   min = min(index_mcv_value),
@@ -97,11 +91,12 @@ mcvcheck[!is.na(index_mcv_value), .(
   sd = sd(index_mcv_value)
 )]
 
-# 4. Categorise MCV values
+# 5. Categorise MCV values
 mcvcheck[, mcv_cat := factor(
   fcase(
     is.na(index_mcv_value), "Missing",
-    index_mcv_value < 50, "<50",
+    index_mcv_value < 20, "<20",
+    index_mcv_value < 50, "20-50",
     index_mcv_value < 70, "50-69",
     index_mcv_value < 80, "70-79",
     index_mcv_value < 100, "80-99",
@@ -111,7 +106,7 @@ mcvcheck[, mcv_cat := factor(
     index_mcv_value > 150, ">150"
   ),
   levels = c(
-    "Missing", "<50", "50-69", "70-79", "80-99",
+    "Missing", "<20", "20-50", "50-69", "70-79", "80-99",
     "100-110", "111-120", "121-150", ">150"
   )
 )]
@@ -120,11 +115,13 @@ mcvcheck[, .(
   n = .N,
   pct = round(.N / sum(.N) * 100, 2)
 ), keyby = mcv_cat]
+mcvcheck[index_mcv_value <20, .N, keyby=index_mcv_value]
+mcvcheck[index_mcv_value >150, .N, keyby=index_mcv_value]
 
-# 5. MCV comparators
+# 6. MCV comparators
 mcvcheck[, .N, by = mcv_comparator][order(-N)]
 
-# 6. Lower reference bounds
+# 7. Lower reference bounds
 mcvcheck[!is.na(index_mcv_lb), .(
   n = .N,
   min = min(index_mcv_lb),
@@ -133,7 +130,7 @@ mcvcheck[!is.na(index_mcv_lb), .(
   max = max(index_mcv_lb)
 )]
 
-# 7. Upper reference bounds
+# 8. Upper reference bounds
 mcvcheck[!is.na(index_mcv_ub), .(
   n = .N,
   min = min(index_mcv_ub),
@@ -162,16 +159,29 @@ mcvcheck[, .(
 ), by = mcv_bound_status][order(-n)]
 
 # 11. Potential unit anomalies
-mcvcheck[, mcv_unit_flag := fcase(
-  is.na(index_mcv_value), "Missing",
-  index_mcv_value <= 0, "Zero or negative - investigate",
-  index_mcv_value > 0 & index_mcv_value < 20, "Very low - investigate",
-  index_mcv_value >= 20 & index_mcv_value < 50, "Low - investigate",
-  index_mcv_value >= 50 & index_mcv_value < 80, "Below typical range",
-  index_mcv_value >= 80 & index_mcv_value <= 100, "Potential fL - typical range",
-  index_mcv_value > 100 & index_mcv_value <= 120, "High - investigate",
-  index_mcv_value > 120 & index_mcv_value <= 200, "Very high - investigate",
-  index_mcv_value > 200, "Extreme - investigate"
+mcvcheck[, mcv_unit_flag := factor(
+  fcase(
+    is.na(index_mcv_value), "Missing",
+    index_mcv_value <= 0, "Zero or negative - investigate",
+    index_mcv_value > 0 & index_mcv_value < 20, "Very low - investigate",
+    index_mcv_value >= 20 & index_mcv_value < 50, "Low - investigate",
+    index_mcv_value >= 50 & index_mcv_value < 80, "Below typical range",
+    index_mcv_value >= 80 & index_mcv_value <= 100, "Potential fL - typical range",
+    index_mcv_value > 100 & index_mcv_value <= 120, "High - investigate",
+    index_mcv_value > 120 & index_mcv_value <= 200, "Very high - investigate",
+    index_mcv_value > 200, "Extreme - investigate"
+  ),
+  levels = c(
+    "Missing",
+    "Zero or negative - investigate",
+    "Very low - investigate",
+    "Low - investigate",
+    "Below typical range",
+    "Potential fL - typical range",
+    "High - investigate",
+    "Very high - investigate",
+    "Extreme - investigate"
+  )
 )]
 
 mcvcheck[, .(
