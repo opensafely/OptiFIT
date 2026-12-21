@@ -109,19 +109,12 @@ hbcheck[, hb_cat := factor(
     "120-180", "181-200", "201-250", ">250"
   )
 )]
-hbcheck[index_hb_value < 30, .(
-    index_hb_value,
-    hb_comparator,
-    index_hb_lb,
-    index_hb_ub,
-    index_hb_date
-  ), keyby=index_hb_value]
+hbcheck[index_hb_value < 30, .N keyby=index_hb_value]
 hbcheck[index_hb_value > 250, .(
     index_hb_value,
     hb_comparator,
     index_hb_lb,
-    index_hb_ub,
-    index_hb_date
+    index_hb_ub
   ), keyby=index_hb_value]
 
 # 6. Hb comparators
