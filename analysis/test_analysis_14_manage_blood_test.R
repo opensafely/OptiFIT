@@ -40,13 +40,28 @@ fit[!is.na(mcv) & !is.na(plt), .(
 
 fit[, bld := (!is.na(mcv) & !is.na(plt))]
 
-cf <- fit[!is.na(mcv) & !is.na(plt)]
-saveRDS(fit, "output/managed_data_5_complete_case.rds")
-#fit <- readRDS("output/managed_data_5_blood_tests.rds")
+saveRDS(fit, "output/managed_data_5_managed_bloodtest.rds")
+#fit <- readRDS("output/managed_data_5_managed_bloodtest.rds")
 
 fit[, .N, keyby=.(fit10, crc1y)]
 
-#recreate table 1 with CRC
+################################################################
+#recreate table 1
+## load in denominator
+den <- readRDS("output/ta5/ta5_denominator_by_year_filtered.rds")
+setnames(den, "variable", "level")
+den[, variable := NA_character_]
+den[level == "Total", variable := "Total"]
+den[level %in% as.character(2019:2024), variable := "fityear"]
+den[level %in% c("F", "M"), variable := "gender"]
+den[level %in% c("<40", "40-49", "50-59", "60-69", ">=70"),
+    variable := "age_cat"]
+den[level %in% c("White", "Mixed", "Asian", "Black", "Others", "Unavailable"),
+    variable := "eth_grp"]
+den[level %in% c("1 (most deprived)", "2", "3", "4", "5 (least deprived)", "unknown"),
+    variable := "imd5"]
+den[level %in% unique(fit$region), variable := "region"]
+
 
 make_tab <- function(dt, var) {
   dt[, {
@@ -71,7 +86,7 @@ make_tab <- function(dt, var) {
   ]
 }
 
-vars <- c("fityear", "gender", "age_cat", "region", "eth_grp", "imd5")
+vars <- c("fityear", "gender", "age_cat", "eth_grp", "imd5", "region")
 
 
 fit_all <- rbindlist(lapply(vars, function(v) make_tab(fit, v)))
@@ -84,7 +99,7 @@ total <- fit[, {
   
   .(
     variable = "Total",
-    level = "",
+    level = "Total",
     overall = rnd(.N),
     overall_colpct = 100,
     fitp = paste0(rnd(n_true), " (", round(n_true / (n_false + n_true) * 100, 1), "%)"),
@@ -95,15 +110,44 @@ total <- fit[, {
 }]
 
 fit_all <- rbindlist(list(total, fit_all))
-setnames(fit_all,
-         c("variable", "overall", "overall_colpct", "fitp", "crc1y", "death1y", "bld"),
-         c("demographics", "study_pop", "c%", "fit≥10", "crc", "death", "blood_available"))
-fit_all
+
+final_table <- merge(
+  den,
+  fit_all,
+  by = c("variable", "level"),
+  all = TRUE,
+  sort = FALSE
+)
+final_table[, overall_rowpct := round(
+  as.numeric(gsub(",", "", sub(" \\(.*", "", overall))) /
+    as.numeric(gsub(",", "", sub(" \\(.*", "", rowtotal))) * 100,
+  1
+)]
+
+setcolorder(
+  final_table,
+  c(
+    "variable",
+    "level",
+    "rowtotal",
+    "overall",
+    "overall_colpct",
+    "overall_rowpct",
+    "fitp",
+    "crc1y",
+    "death1y",
+    "bld"
+  )
+)
+setnames(final_table,
+         c("variable", "level", "rowtotal", "overall", "overall_colpct", "overall_rowpct", "fitp", "crc1y", "death1y", "bld"),
+         c("demographics", "level", "person-year (col%)", "study_pop", "col%", "row%", "fit≥10 (row%)",
+           "crc (row%)", "death (row%)", "bld_available (row%)"))
 print(
-  xtable(fit_all),
+  xtable(final_table),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta14/ta14_demographic_table.html"
+  file = "output/ta14/ta14_demographic_table_with_denominator_and_blood.html"
 )
 
 

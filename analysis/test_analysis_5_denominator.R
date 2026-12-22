@@ -423,7 +423,7 @@ print(
   xtable(final_table2),
   type = "html",
   include.rownames = FALSE,
-  file = "output/ta5/ta5_denominator_by_year_filtered.html.html"
+  file = "output/ta5/ta5_denominator_by_year_filtered.html"
 )
 fwrite(final_table2, "output/ta5/ta5_denominator_by_year_filtered.csv")
 saveRDS(final_table2, "output/ta5/ta5_denominator_by_year_filtered.rds")
