@@ -26,7 +26,7 @@ fit[hb > 250 | hb < 30, `:=`(
 )]
 
 #mcv
-fit[mcv > 150 | hb < 20, `:=`(
+fit[mcv > 150 | mcv < 20, `:=`(
   mcv = NA_real_,
   mcvdate = as.Date(NA)
 )]
