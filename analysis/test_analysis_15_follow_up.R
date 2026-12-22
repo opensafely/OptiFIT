@@ -72,5 +72,38 @@ fit <- merge(
 nrow(fit)
 fit[!is.na(earliest_registration_start), .N]
 fit[!is.na(earliest_registration_start) & earliest_registration_start < fitdate, .N]
+fit[!is.na(earliest_registration_start) & earliest_registration_start == fitdate, .N]
+fit[!is.na(earliest_registration_start) & earliest_registration_start > fitdate, .N]
 fit[!is.na(latest_registration_end), .N]
 fit[!is.na(latest_registration_end) & latest_registration_end > fitdate, .N]
+fit[!is.na(latest_registration_end) & latest_registration_end == fitdate, .N]
+fit[!is.na(latest_registration_end) & latest_registration_end < fitdate, .N]
+
+# Set start and end ----
+setnames(fit, c("earliest_registration_start", "latest_registration_end"), c("regstart", "regend"))
+fit[, regend := as.IDate(rep(NA_character_, .N))]
+fit[is.na(regend), regend := as.IDate(
+  as.Date(fitdate) + lubridate::years(1)
+)]
+fit[, fu_date := pmin(
+  ddate,
+  crc_date,
+  regend,
+  as.IDate(as.Date(fitdate) + lubridate::years(1)),
+  na.rm = TRUE
+)]
+fit[, fu_days := as.integer(fu_date - fitdate)]
+
+fit[, .(
+  n = .N,
+  missing = sum(is.na(fu_days)),
+  min = min(fu_days, na.rm = TRUE),
+  q1 = quantile(fu_days, 0.25, na.rm = TRUE),
+  median = median(fu_days, na.rm = TRUE),
+  mean = mean(fu_days, na.rm = TRUE),
+  q3 = quantile(fu_days, 0.75, na.rm = TRUE),
+  max = max(fu_days, na.rm = TRUE),
+  sd = sd(fu_days, na.rm = TRUE)
+)]
+
+saveRDS(fit, "output/managed_data_6_follow_up.rds")
