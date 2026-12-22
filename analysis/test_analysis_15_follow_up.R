@@ -42,6 +42,15 @@ fu[, .(
   )
 ), by = n_registrations][order(n_registrations)]
 
+fu[n_registrations == 1 & single_record_spans_2_years == TRUE, .N]
+fu[n_registrations == 1 & single_record_spans_1_year == TRUE, .N]
+fu[
+  single_record_spans_1_year == TRUE |
+    (earliest_registration_start <= as.IDate(
+      as.Date(index_fit_date) - lubridate::years(1)
+    ) & has_open_registration == TRUE),
+  .N
+]
 fu[
   single_record_spans_2_years == TRUE |
     (earliest_registration_start <= as.IDate(
