@@ -26,22 +26,52 @@ fu[, single_record_spans_2_years := factor(
   labels = c("FALSE", "TRUE")
 )]
 
-fu[, fu := single_record_spans_2_years == TRUE]
-fu[, fu2 := FALSE]
+fu[, fu_full := n_registrations == 1 & single_record_spans_2_years == TRUE]
+fu[, fu_fullopen := FALSE]
+
 fu[
-  single_record_spans_2_years == TRUE |
-    (earliest_registration_start <= as.IDate(
-      as.Date(index_fit_date) - lubridate::years(1)
-    ) & has_open_registration == TRUE),
-  fu2 := TRUE
+  n_registrations == 1 & (
+    single_record_spans_2_years == TRUE |
+      (earliest_registration_start <= as.IDate(
+        as.Date(index_fit_date) - lubridate::years(1)
+      ) & has_open_registration == TRUE)
+  ),
+  fu_fullopen := TRUE
+]
+fu[, fu_1y := n_registrations == 1 & single_record_spans_1_year == TRUE]
+fu[, fu_1yopen := FALSE]
+fu[
+  n_registrations == 1 & (
+    single_record_spans_2_years == TRUE |
+      (earliest_registration_start <= as.IDate(
+        as.Date(index_fit_date) - lubridate::years(1)
+      ) & has_open_registration == TRUE)
+  ),
+  fu_1yopen := TRUE
 ]
 
 
 fit <- merge(
   fit,
-  fu[, .(patient_id, fu, fu2, latest_registration_end)],
+  fu[, .(patient_id, fu_full, fu_fullopen, fu_1y, fu_1yopen, latest_registration_end)],
   by = "patient_id",
   all.x = TRUE
 )
 
+fit[, .N, keyby=fu_full]
+fit[, .N, keyby=fu_fullopen]
+fit[, .N, keyby=fu_1y]
+fit[, .N, keyby=fu_1yopen]
 
+fit[, .N, keyby = .(fu_full, fu_fullopen, fu_1y, fu_1yopen)][order(
+  fu_full, fu_fullopen, fu_1y, fu_1yopen
+)]
+
+fit[
+  fu_full == FALSE &
+    fu_fullopen == FALSE &
+    fu_1y == FALSE &
+    fu_1yopen == FALSE,
+  .N,
+  keyby = death1y
+]
