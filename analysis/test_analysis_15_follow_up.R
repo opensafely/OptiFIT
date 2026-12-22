@@ -41,3 +41,11 @@ fu[, .(
     mean(single_record_spans_2_years == "TRUE") * 100, 1
   )
 ), by = n_registrations][order(n_registrations)]
+
+fu[
+  single_record_spans_2_years == TRUE |
+    (earliest_registration_start <= as.IDate(
+      as.Date(index_fit_date) - lubridate::years(1)
+    ) & has_open_registration == TRUE),
+  .N
+]
