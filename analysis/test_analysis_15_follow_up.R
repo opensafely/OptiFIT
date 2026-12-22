@@ -1,4 +1,4 @@
-# load libraries
+# load libraries ----
 library(data.table)
 library("ggplot2")
 library(xtable)
@@ -6,7 +6,9 @@ library(lubridate)
 rnd <- function(x) as.integer(round(x / 10) * 10)
 dir.create("output/ta14", recursive = TRUE, showWarnings = FALSE)
 fu <- fread("output/dataset_follow_up.csv.gz")
+fit <- readRDS("output/managed_data_5_managed_bloodtest.rds")
 
+#Look at follow up ----
 fu[, has_open_registration := factor(
   has_open_registration,
   levels = c("F", "T"),
@@ -58,3 +60,17 @@ fu[
     ) & has_open_registration == TRUE),
   .N
 ]
+
+# Merge into fit ----
+fit <- merge(
+  fit,
+  fu[, .(patient_id, earliest_registration_start, latest_registration_end)],
+  by = "patient_id",
+  all.x = TRUE
+)
+
+nrow(fit)
+fit[!is.na(earliest_registration_start), .N]
+fit[!is.na(earliest_registration_start) & earliest_registration_start < fitdate, .N]
+fit[!is.na(latest_registration_end), .N]
+fit[!is.na(latest_registration_end) & latest_registration_end > fitdate, .N]
