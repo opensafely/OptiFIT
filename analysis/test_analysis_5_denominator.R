@@ -232,7 +232,6 @@ final_table <- rbindlist(table, use.names = TRUE, fill = TRUE)
 setcolorder(final_table, c(
   "variable", "rowtotal", as.character(2019:2024)
 ))
-rm(year_cols)
 setnames(final_table, "rowtotal", "person-year")
 
 print(
