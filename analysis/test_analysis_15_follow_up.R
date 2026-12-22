@@ -4,7 +4,7 @@ library("ggplot2")
 library(xtable)
 library(lubridate)
 rnd <- function(x) as.integer(round(x / 10) * 10)
-dir.create("output/ta14", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/ta15", recursive = TRUE, showWarnings = FALSE)
 fu <- fread("output/dataset_follow_up.csv.gz")
 fit <- readRDS("output/managed_data_5_managed_bloodtest.rds")
 
@@ -81,14 +81,15 @@ fit[!is.na(latest_registration_end) & latest_registration_end < fitdate, .N]
 
 # Set start and end ----
 setnames(fit, c("earliest_registration_start", "latest_registration_end"), c("regstart", "regend"))
-fit[, regend := as.IDate(rep(NA_character_, .N))]
-fit[is.na(regend), regend := as.IDate(
+fit[, regend2 := regend]
+fit[, regend2 := as.IDate(rep(NA_character_, .N))]
+fit[is.na(regend2), regend2 := as.IDate(
   as.Date(fitdate) + lubridate::years(1)
 )]
 fit[, fu_date := pmin(
   ddate,
   crc_date,
-  regend,
+  regend2,
   as.IDate(as.Date(fitdate) + lubridate::years(1)),
   na.rm = TRUE
 )]
