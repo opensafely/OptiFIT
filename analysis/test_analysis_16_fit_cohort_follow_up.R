@@ -7,6 +7,8 @@ rnd <- function(x) as.integer(round(x / 10) * 10)
 dir.create("output/ta14", recursive = TRUE, showWarnings = FALSE)
 fu <- fread("output/dataset_follow_up.csv.gz")
 fit <- readRDS("output/managed_data_4_crc.rds")
+fitb <- readRDS("output/managed_data_5_complete_case.rds")
+
 
 fu[, has_open_registration := factor(
   has_open_registration,
@@ -50,7 +52,7 @@ fu[
   fu_1yopen := TRUE
 ]
 
-
+#######################################################################################################
 fit <- merge(
   fit,
   fu[, .(patient_id, fu_full, fu_fullopen, fu_1y, fu_1yopen, latest_registration_end)],
@@ -75,3 +77,33 @@ fit[
   .N,
   keyby = death1y
 ]
+
+fit[fu_full == FALSE & death1y == TRUE, .N]
+
+##############################################################################################
+fitb <- merge(
+  fitb,
+  fu[, .(patient_id, fu_full, fu_fullopen, fu_1y, fu_1yopen, latest_registration_end)],
+  by = "patient_id",
+  all.x = TRUE
+)
+
+fitb[, .N, keyby=fu_full]
+fitb[, .N, keyby=fu_fullopen]
+fitb[, .N, keyby=fu_1y]
+fitb[, .N, keyby=fu_1yopen]
+
+fitb[, .N, keyby = .(fu_full, fu_fullopen, fu_1y, fu_1yopen)][order(
+  fu_full, fu_fullopen, fu_1y, fu_1yopen
+)]
+
+fitb[
+  fu_full == FALSE &
+    fu_fullopen == FALSE &
+    fu_1y == FALSE &
+    fu_1yopen == FALSE,
+  .N,
+  keyby = death1y
+]
+
+fitb[fu_full == FALSE & death1y == TRUE, .N]
