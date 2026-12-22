@@ -44,7 +44,6 @@ cf <- fit[!is.na(mcv) & !is.na(plt)]
 saveRDS(fit, "output/managed_data_5_complete_case.rds")
 #fit <- readRDS("output/managed_data_5_blood_tests.rds")
 
-##########################################################################################
 fit[, .N, keyby=.(fit10, crc1y)]
 
 #recreate table 1 with CRC
@@ -86,8 +85,8 @@ total <- fit[, {
   .(
     variable = "Total",
     level = "",
-    overall        = rnd(.N),
-    overall_colpct = round(.N / nrow(dt) * 100, 1),
+    overall = rnd(.N),
+    overall_colpct = 100,
     fitp = paste0(rnd(n_true), " (", round(n_true / (n_false + n_true) * 100, 1), "%)"),
     crc1y = paste0(rnd(n_crc1y), " (", round(n_crc1y / .N * 100, 1), "%)"),
     death1y = paste0(rnd(n_death1y), " (", round(n_death1y / .N * 100, 1), "%)"),

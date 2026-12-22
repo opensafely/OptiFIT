@@ -197,7 +197,7 @@ den[, (eth_combined_cols) := lapply(seq_along(eth_gp5_cols), function(i) {
 })]
 
 ethnicity_long <- rbindlist(lapply(2019:2024, function(y) {
-    den[
+  den[
     get(paste0("denom_", y)) == TRUE,
     .(n = .N),
     by = .(ethnicity = get(paste0("eth_combined_", y)))
@@ -244,7 +244,186 @@ print(
 fwrite(final_table, "output/ta5/ta5_denominator_by_year.csv")
 saveRDS(final_table, "output/ta5/ta5_denominator_by_year.rds")
 
-################################################################
+######################################################################################
+#remove north east and west midlands, and those without region for later
+den2 <- copy(den)
+
+for (y in 2019:2024) {
+  region_col <- paste0("region_", y)
+  denom_col <- paste0("denom_", y)
+  
+  den2[
+    get(denom_col) == TRUE &
+      (
+        is.na(get(region_col)) |
+          trimws(get(region_col)) == "" |
+          get(region_col) %in% c("North East", "West Midlands")
+      ),
+    (denom_col) := factor("FALSE", levels = c("FALSE", "TRUE"))
+  ]
+}
+
+#year
+year2 <- den2[, .(
+  `2019` = sum(denom_2019 == TRUE, na.rm = TRUE),
+  `2020` = sum(denom_2020 == TRUE, na.rm = TRUE),
+  `2021` = sum(denom_2021 == TRUE, na.rm = TRUE),
+  `2022` = sum(denom_2022 == TRUE, na.rm = TRUE),
+  `2023` = sum(denom_2023 == TRUE, na.rm = TRUE),
+  `2024` = sum(denom_2024 == TRUE, na.rm = TRUE)
+)]
+year_cols <- as.character(2019:2024)
+
+year_total2 <- data.table(
+  variable = c("Total", year_cols),
+  rowtotal_n = c(
+    sum(unlist(year2[, ..year_cols])),
+    as.numeric(unlist(year2[, ..year_cols]))
+  )
+)
+
+year_total2[, rowtotal := paste0(
+  format(rowtotal_n, big.mark = ","),
+  " (",
+  round(rowtotal_n / sum(rowtotal_n[variable != "Total"]) * 100, 1),
+  "%)"
+)]
+
+year_total2[variable == "Total", rowtotal := paste0(
+  format(rowtotal_n, big.mark = ","),
+  " (100%)"
+)]
+
+year_total2[, rowtotal_n := NULL]
+
+gender2 <- den2[, .(
+  `2019` = sum(denom_2019 == TRUE, na.rm = TRUE),
+  `2020` = sum(denom_2020 == TRUE, na.rm = TRUE),
+  `2021` = sum(denom_2021 == TRUE, na.rm = TRUE),
+  `2022` = sum(denom_2022 == TRUE, na.rm = TRUE),
+  `2023` = sum(denom_2023 == TRUE, na.rm = TRUE),
+  `2024` = sum(denom_2024 == TRUE, na.rm = TRUE)
+), by = gender]
+
+#region
+region_cols <- paste0("region_", 2019:2024)
+den2[, (region_cols) := lapply(.SD, function(x) {
+  x <- as.character(x)
+  x[x == ""] <- NA_character_
+  factor(x)
+}), .SDcols = region_cols]
+r2019 <- den2[denom_2019 == TRUE, .N, by = .(region = region_2019)]
+r2019[, year := "2019"]
+r2020 <- den2[denom_2020 == TRUE, .N, by = .(region = region_2020)]
+r2020[, year := "2020"]
+r2021 <- den2[denom_2021 == TRUE, .N, by = .(region = region_2021)]
+r2021[, year := "2021"]
+r2022 <- den2[denom_2022 == TRUE, .N, by = .(region = region_2022)]
+r2022[, year := "2022"]
+r2023 <- den2[denom_2023 == TRUE, .N, by = .(region = region_2023)]
+r2023[, year := "2023"]
+r2024 <- den2[denom_2024 == TRUE, .N, by = .(region = region_2024)]
+r2024[, year := "2024"]
+
+region_long <- rbindlist(list(r2019, r2020, r2021, r2022, r2023, r2024))
+region2 <- dcast(
+  region_long,
+  region ~ year,
+  value.var = "N",
+  fill = 0
+)
+rm(r2019, r2020, r2021, r2022, r2023, r2024, region_long, region_cols)
+
+#IMD
+i2019 <- den2[denom_2019 == TRUE, .N, by = .(imd = imd_2019)]
+i2019[, year := "2019"]
+i2020 <- den2[denom_2020 == TRUE, .N, by = .(imd = imd_2020)]
+i2020[, year := "2020"]
+i2021 <- den2[denom_2021 == TRUE, .N, by = .(imd = imd_2021)]
+i2021[, year := "2021"]
+i2022 <- den2[denom_2022 == TRUE, .N, by = .(imd = imd_2022)]
+i2022[, year := "2022"]
+i2023 <- den2[denom_2023 == TRUE, .N, by = .(imd = imd_2023)]
+i2023[, year := "2023"]
+i2024 <- den2[denom_2024 == TRUE, .N, by = .(imd = imd_2024)]
+i2024[, year := "2024"]
+imd_long <- rbindlist(list(i2019, i2020, i2021, i2022, i2023, i2024))
+imd2 <- dcast(
+  imd_long,
+  imd ~ year,
+  value.var = "N",
+  fill = 0
+)
+rm(i2019, i2020, i2021, i2022, i2023, i2024, imd_long)
+
+#age
+age_cat_cols <- paste0("age_cat_", 2019:2024)
+
+age_long2 <- rbindlist(lapply(2019:2024, function(y) {
+  den2[
+    get(paste0("denom_", y)) == TRUE,
+    .(n = .N),
+    by = .(age_cat = get(paste0("age_cat_", y)))
+  ][, year := as.character(y)]
+}))
+
+age2 <- dcast(
+  age_long2,
+  age_cat ~ year,
+  value.var = "n",
+  fill = 0
+)
+
+rm(age_cat_cols, age_long2)
+
+#Ethnicity
+eth_combined_cols <- paste0("eth_combined_", 2019:2024)
+
+# Replace missing ethnicity with Unavailable
+den2[, (eth_combined_cols) := lapply(.SD, function(x) {
+  x <- as.character(x)
+  x[is.na(x) | trimws(x) == ""] <- "Unavailable"
+  factor(x, levels = c("White", "Mixed", "Asian", "Black", "Others", "Unavailable"))
+}), .SDcols = eth_combined_cols]
+
+# Generate ethnicity table
+ethnicity_long <- rbindlist(lapply(2019:2024, function(y) {
+  den2[
+    get(paste0("denom_", y)) == TRUE,
+    .(n = .N),
+    by = .(ethnicity = get(paste0("eth_combined_", y)))
+  ][, year := as.character(y)]
+}))
+
+ethnicity2 <- dcast(
+  ethnicity_long,
+  ethnicity ~ year,
+  value.var = "n",
+  fill = 0
+)
+
+rm(ethnicity_long, eth_combined_cols)
+
+gender2 <- add_pct(gender2, "gender")
+age2 <- add_pct(age2, "age_cat")
+ethnicity2 <- add_pct(ethnicity2, "ethnicity")
+imd2 <- add_pct(imd2, "imd")
+region2 <- add_pct(region2, "region")
 
 
+tables2 <- list(year_total2, gender2, age2, ethnicity2, imd2, region2)
+final_table2 <- rbindlist(lapply(tables2, function(x) {
+  x[, .(
+    variable = as.character(x[[1]]),
+    rowtotal
+  )]
+}), use.names = TRUE, fill = TRUE)
 
+print(
+  xtable(final_table2),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/ta5/ta5_denominator_by_year_filtered.html.html"
+)
+fwrite(final_table2, "output/ta5/ta5_denominator_by_year_filtered.csv")
+saveRDS(final_table2, "output/ta5/ta5_denominator_by_year_filtered.rds")
