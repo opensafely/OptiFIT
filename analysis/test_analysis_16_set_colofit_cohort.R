@@ -7,7 +7,7 @@ rnd <- function(x) as.integer(round(x / 10) * 10)
 dir.create("output/ta16", recursive = TRUE, showWarnings = FALSE)
 fit <- readRDS("output/managed_data_6_follow_up.rds")
 
-# Create CF dataset ----
+# Manage CF dataset ----
 colofit <- copy(fit)
 colofit[, sex := fifelse(sex == "male", 1L, 2L)]
 colofit[, crc1y := as.integer(
@@ -68,8 +68,24 @@ colofit[, reg := match(
 # 6	South West
 # 7	Yorkshire and The Humber
 
-setnames(colofit, c("fitage", "fitvalue", "crc1y", "patient_id", "fityear"),
+# Remember to use ADJVALUE****
+setnames(colofit, c("fitage", "adjvalue", "crc1y", "patient_id", "fityear"),
          c("age", "fit_value", "crc_1y", "id", "year"))
+colofit[, .(
+  N = .N,
+  pct = round(.N / nrow(colofit) * 100, 1)
+), by = .(fit10 = fifelse(fit_value < 10, "<10", ">=10"))]
+colofit[, .N, keyby=fit10]
 
+
+# Create colofit cohort ----
 saveRDS(colofit, "output/colofit.rds")
+#colofit <- readRDS("output/colofit.rds")
+
+# Create colofit with blood tests ----
+colofit_filtered <- colofit[bld == TRUE]
+colofit_filtered[, .N, keyby=fit10]
+
+saveRDS(colofit, "output/colofit_filtered.rds")
+#colofit_filtered <- readRDS("output/colofit_filtered.rds")
 

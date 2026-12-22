@@ -157,6 +157,7 @@ actions:
     outputs:
       highly_sensitive:
         dataset: output/colofit.rds
+        dataset_filtered: output/colofit_filtered.rds
       moderately_sensitive: {}    
 
 

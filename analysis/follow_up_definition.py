@@ -91,22 +91,18 @@ eligible_cohort = (
     & has_registration
 )
 
-# Registration observation window: 1 year before to 1 year after FIT
+# Define registration observation window: 1 year before and after FIT
 registration_window_start = index_fit_date - years(1)
 registration_window_end = index_fit_date + years(1)
 
-# Registration records overlapping this window
-registration_period = (
+# Registration records covering the index FIT date
+registration_at_index = (
     practice_registrations
     .where(
-        practice_registrations.start_date.is_on_or_before(
-            registration_window_end
-        )
+        practice_registrations.start_date.is_on_or_before(index_fit_date)
     )
     .where(
-        practice_registrations.end_date.is_on_or_after(
-            registration_window_start
-        )
+        practice_registrations.end_date.is_after(index_fit_date)
         | practice_registrations.end_date.is_null()
     )
 )
@@ -120,23 +116,23 @@ dataset.configure_dummy_data(population_size=10000, timeout=900)
 # Index FIT date
 dataset.index_fit_date = index_fit_date
 
-# Number of registration records overlapping the 2-year window
-dataset.n_registrations = registration_period.count_for_patient()
+# # Number of registration records covering the index FIT date
+dataset.n_registrations = registration_at_index.count_for_patient()
 
-# Earliest registration start date among records overlapping the window
+# Earliest registration start date covering index FIT
 dataset.earliest_registration_start = (
-    registration_period.start_date.minimum_for_patient()
+    registration_at_index.start_date.minimum_for_patient()
 )
 
-# Latest recorded registration end date among records overlapping the window
+# Latest registration end date covering index FIT
 dataset.latest_registration_end = (
-    registration_period.end_date.maximum_for_patient()
+    registration_at_index.end_date.maximum_for_patient()
 )
 
 # At least one registration record with no recorded end date
 dataset.has_open_registration = (
-    registration_period
-    .where(registration_period.end_date.is_null())
+    registration_at_index
+    .where(registration_at_index.end_date.is_null())
     .exists_for_patient()
 )
 

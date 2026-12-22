@@ -108,3 +108,4 @@ fit[, .(
 )]
 
 saveRDS(fit, "output/managed_data_6_follow_up.rds")
+#fit <- readRDS("output/managed_data_6_follow_up.rds")
