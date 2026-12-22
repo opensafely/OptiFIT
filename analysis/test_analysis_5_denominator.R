@@ -28,29 +28,30 @@ year <- den[, .(
   `2023` = sum(denom_2023 == TRUE, na.rm = TRUE),
   `2024` = sum(denom_2024 == TRUE, na.rm = TRUE)
 )]
-year[, rowtotal := rowSums(.SD), .SDcols = -1]
+year[, rowtotal := rowSums(.SD)]
 year[, total := "Total"]
 setcolorder(year, c("total", "rowtotal", setdiff(names(year), c("total", "rowtotal"))))
 
 # Function to add column percentages
 add_pct <- function(dt, variable) {
   dt <- copy(dt)
-  # Row total
+  # Row total count
   dt[, rowtotal := rowSums(.SD), .SDcols = -1]
-  # Row total percentage
-  dt[, rowtotal_pct := round(rowtotal / sum(rowtotal) * 100, 1)]
-  # Yearly column percentages 
+  # Row total count and percentage in the same cell
+  dt[, rowtotal := paste0(
+    format(rowtotal, big.mark = ","),
+    " (", round(as.numeric(sub(",", "", rowtotal)) / sum(as.numeric(sub(",", "", rowtotal))) * 100, 1), "%)"
+  )]
+  # Yearly count and column percentage in the same cell
   for (y in 2019:2024) {
-    dt[, paste0(y, "_pct") := round(
-      get(as.character(y)) / year[[as.character(y)]][1] * 100,
-      1
+    dt[, (as.character(y)) := paste0(
+      format(get(as.character(y)), big.mark = ","),
+      " (",
+      round(get(as.character(y)) / year[[as.character(y)]][1] * 100, 1),
+      "%)"
     )]
   }
-  # Column order
-  year_cols <- as.vector(sapply(2019:2024, function(y) {
-    c(as.character(y), paste0(y, "_pct"))
-  })) 
-  setcolorder(dt, c(variable, "rowtotal", "rowtotal_pct", year_cols))
+  setcolorder(dt, c(variable, "rowtotal", as.character(2019:2024)))
   dt
 }
 
@@ -227,11 +228,12 @@ table <- lapply(table, function(x) {
 })
 
 final_table <- rbindlist(table, use.names = TRUE, fill = TRUE)
-year_cols <- as.vector(sapply(2019:2024, function(y) {
-  c(as.character(y), paste0(y, "_pct"))
-}))
-setcolorder(final_table, c("variable", "rowtotal", "rowtotal_pct", year_cols))
+
+setcolorder(final_table, c(
+  "variable", "rowtotal", as.character(2019:2024)
+))
 rm(year_cols)
+setnames(final_table, "rowtotal", "person-year")
 
 print(
   xtable(final_table),
@@ -241,5 +243,8 @@ print(
 )
 fwrite(final_table, "output/ta5/ta5_denominator_by_year.csv")
 saveRDS(final_table, "output/ta5/ta5_denominator_by_year.rds")
+
+################################################################
+
 
 
