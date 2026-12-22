@@ -30,15 +30,6 @@ fu[, .N, keyby=has_open_registration]
 fu[, .N, keyby=single_record_spans_1_year]
 fu[, .N, keyby=single_record_spans_2_years]
 
-# cross-tabulation
-fu[, .N, keyby = .(
-  n_registrations,
-  has_open_registration,
-  single_record_spans_1_year,
-  single_record_spans_2_years
-)][order(n_registrations)]
-
-
 fu[, .(
   n = .N,
   spans_1_year = sum(single_record_spans_1_year == "TRUE"),
