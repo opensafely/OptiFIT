@@ -83,7 +83,7 @@ colofit[,s := 0.4543275 *(sex == 1)]
 colofit[,lp := a+f+p+m+s]
 colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
 bz <- 0.6592014 #and store baseline hazards (was negative in model)
-colofit[, bz := 0.6592014] #for validation modelling need to remove the minus from aseline hazards
+colofit[, bz := 0.6592014] #for validation modelling need to remove the minus from baseline hazards
 
 #For COLOFIT
 cstat <- concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
@@ -298,7 +298,7 @@ caltab1 <- rbind(calib.tte, caltab)
 
 
 ## Calibration by IMD ----
-imd<-c("imd_cat")
+imd<-c("imd")
 
 
 ## c-statistic
@@ -372,8 +372,6 @@ tabis[, c("m1", "m2") := NULL]
 caltab <- merge(caltab, tabis)
 
 #Observed/Expected 
-imd<-c("imd_cat")
-
 i <- 1
 for (x in imd){
   oe <- colofit[, {
@@ -413,154 +411,154 @@ print(xtable(caltab, digits = 4),
       file = ("output/cf2/cf2_colofit_calib_demographics.html"),
       include.rownames = F)
 
-##Harrell's C Plot ----
-demographics<-c("sex", "agecat", "year", "imd_cat", "eth", "reg")
-
-
-n <- as.data.table(colofit[, .N])
-n[, Demographic := "Overall"]
-setnames(n, "V1", "N")
-setcolorder(n, c("Demographic", "N"))
-for (x in demographics){
-  n2 <- colofit[, .N, keyby = get(x)]
-  n <- rbind(n, n2, use.names = F)
-}
-n<-n[,2]
-
-caltab_n<-cbind(caltab, n)
-
-blank <- caltab_n[0][1]
-blank[, Demographic := " "]
-
-caltabn <- rbind( #needs editing no of line
-  caltab_n[1],
-  blank,
-  caltab_n[2:3],
-  blank,
-  caltab_n[4:8],
-  blank,
-  caltab_n[9:13],
-  blank,
-  caltab_n[14:18],
-  blank,
-  caltab_n[19:21])
-caltabn[2, Demographic := "Sex"]
-caltabn[5, Demographic := "Age group (years)"]
-caltabn[11, Demographic := "Year of FIT"]
-caltabn[17, Demographic := "Index of Multiple Deprivation (IMD)"]
-caltabn<-caltabn[1:22,] #add eth
-
-ggplot(caltabn, aes(
-  x = cstat,
-  y = factor(Demographic, levels = rev(unique(Demographic))))) +
-  geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
-  geom_errorbar(aes(xmin = cs.lci, xmax = cs.uci), height = 0.1, size = 0.4, na.rm = T) +
-  geom_vline(xintercept = 0.5, linetype = "dashed", colour = "grey50") +
-  scale_x_continuous(limits = c(0.5, 1), expand = c(0, 0)) +
-  scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
-  labs(
-    x = "Harrell's C",
-    y = NULL
-  ) +
-  theme_bw() +
-  theme(
-    panel.grid.major.y = element_blank(),
-    axis.text.y = element_text(size = 8),
-    axis.text.x = element_text(size = 8),
-    axis.title.x = element_text(size = 8)
-  )
-ggsave(
-  filename = "output/cf2/cf2_c_statistic_by_demographics.tiff",
-  plot = cstats,
-  width = 7,
-  height = 9,
-  dpi = 300
-)
-
-## CITL Intercept Plot ----
-ggplot(caltabn, aes(
-  x = intercept,
-  y = factor(Demographic, levels = rev(unique(Demographic))))) +
-  geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
-  geom_errorbar(aes(xmin = int.lci, xmax = int.uci), height = 0.1, size = 0.4, na.rm = T) +
-  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey50") +
-  scale_x_continuous(limits = c(-0.2, 0.6), expand = c(0, 0)) +
-  scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
-  labs(
-    x = "CITL (intercept)",
-    y = NULL
-  ) +
-  theme_bw() +
-  theme(
-    panel.grid.major.y = element_blank(),
-    axis.text.y = element_text(size = 8),
-    axis.text.x = element_text(size = 8),
-    axis.title.x = element_text(size = 8)
-  )
-ggsave(
-  filename = "output/cf2/cf2_CITL_intercept_by_demographics.tiff",
-  plot = intercept,
-  width = 7,
-  height = 9,
-  dpi = 300
-)
-
-## Calibration Slope Plot ----
-ggplot(caltabn, aes(
-  x = slope,
-  y = factor(Demographic, levels = rev(unique(Demographic))))) +
-  geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
-  geom_errorbar(aes(xmin = slo.lci, xmax = slo.uci), height = 0.1, size = 0.4, na.rm = T) +
-  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
-  scale_x_continuous(limits = c(0.6, 1.2), expand = c(0, 0),
-                     breaks = c(0.8, 1.0, 1.2, 1.4, 1.6)) +
-  scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
-  labs(
-    x = "Calibration slope",
-    y = NULL
-  ) +
-  theme_bw() +
-  theme(
-    panel.grid.major.y = element_blank(),
-    axis.text.y = element_text(size = 8),
-    axis.text.x = element_text(size = 8),
-    axis.title.x = element_text(size = 8)
-  )
-ggsave(
-  filename = "output/cf2/cf2_calibration_slope_by_demographics.tiff",
-  plot = calslope,
-  width = 7,
-  height = 9,
-  dpi = 300
-)
-
-##Observed/Expected Slope Plot ----
-ggplot(caltabn, aes(x = oe,
-                    y = factor(Demographic, levels = rev(unique(Demographic))))) +
-  geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
-  geom_errorbar(aes(xmin = oe.lci, xmax = oe.uci), height = 0.1, size = 0.4, na.rm = T) +
-  geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
-  scale_x_continuous(limits = c(0.9, 1.8), expand = c(0, 0),
-                     breaks = seq(0, 2, by = 0.2)) +
-  scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
-  labs(
-    x = "Observed/Expected Ratio",
-    y = NULL
-  ) +
-  theme_bw() +
-  theme(
-    panel.grid.major.y = element_blank(),
-    axis.text.y = element_text(size = 8),
-    axis.text.x = element_text(size = 8),
-    axis.title.x = element_text(size = 8)
-  )
-ggsave(
-  filename = "output/cf2/cf2_obesrved_expected_by_demographics.tiff",
-  plot = obsexp,
-  width = 7,
-  height = 9,
-  dpi = 300
-)
-
-remove(blank, cal_table, calib, calib.tte, caltab, caltab_n, caltab1, caltabn, cs_tab, cstat,
-       int, m1, m2, m3, n, n2, oe, pred, slope, tab, tabis, taboe, temp)
+# ##Harrell's C Plot ----
+# demographics<-c("sex", "agecat", "year", "imd_cat", "eth", "reg")
+# 
+# 
+# n <- as.data.table(colofit[, .N])
+# n[, Demographic := "Overall"]
+# setnames(n, "V1", "N")
+# setcolorder(n, c("Demographic", "N"))
+# for (x in demographics){
+#   n2 <- colofit[, .N, keyby = get(x)]
+#   n <- rbind(n, n2, use.names = F)
+# }
+# n<-n[,2]
+# 
+# caltab_n<-cbind(caltab, n)
+# 
+# blank <- caltab_n[0][1]
+# blank[, Demographic := " "]
+# 
+# caltabn <- rbind( #needs editing no of line
+#   caltab_n[1],
+#   blank,
+#   caltab_n[2:3],
+#   blank,
+#   caltab_n[4:8],
+#   blank,
+#   caltab_n[9:13],
+#   blank,
+#   caltab_n[14:18],
+#   blank,
+#   caltab_n[19:21])
+# caltabn[2, Demographic := "Sex"]
+# caltabn[5, Demographic := "Age group (years)"]
+# caltabn[11, Demographic := "Year of FIT"]
+# caltabn[17, Demographic := "Index of Multiple Deprivation (IMD)"]
+# caltabn<-caltabn[1:22,] #add eth
+# 
+# ggplot(caltabn, aes(
+#   x = cstat,
+#   y = factor(Demographic, levels = rev(unique(Demographic))))) +
+#   geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
+#   geom_errorbar(aes(xmin = cs.lci, xmax = cs.uci), height = 0.1, size = 0.4, na.rm = T) +
+#   geom_vline(xintercept = 0.5, linetype = "dashed", colour = "grey50") +
+#   scale_x_continuous(limits = c(0.5, 1), expand = c(0, 0)) +
+#   scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
+#   labs(
+#     x = "Harrell's C",
+#     y = NULL
+#   ) +
+#   theme_bw() +
+#   theme(
+#     panel.grid.major.y = element_blank(),
+#     axis.text.y = element_text(size = 8),
+#     axis.text.x = element_text(size = 8),
+#     axis.title.x = element_text(size = 8)
+#   )
+# ggsave(
+#   filename = "output/cf2/cf2_c_statistic_by_demographics.tiff",
+#   plot = cstats,
+#   width = 7,
+#   height = 9,
+#   dpi = 300
+# )
+# 
+# ## CITL Intercept Plot ----
+# ggplot(caltabn, aes(
+#   x = intercept,
+#   y = factor(Demographic, levels = rev(unique(Demographic))))) +
+#   geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
+#   geom_errorbar(aes(xmin = int.lci, xmax = int.uci), height = 0.1, size = 0.4, na.rm = T) +
+#   geom_vline(xintercept = 0, linetype = "dashed", colour = "grey50") +
+#   scale_x_continuous(limits = c(-0.2, 0.6), expand = c(0, 0)) +
+#   scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
+#   labs(
+#     x = "CITL (intercept)",
+#     y = NULL
+#   ) +
+#   theme_bw() +
+#   theme(
+#     panel.grid.major.y = element_blank(),
+#     axis.text.y = element_text(size = 8),
+#     axis.text.x = element_text(size = 8),
+#     axis.title.x = element_text(size = 8)
+#   )
+# ggsave(
+#   filename = "output/cf2/cf2_CITL_intercept_by_demographics.tiff",
+#   plot = intercept,
+#   width = 7,
+#   height = 9,
+#   dpi = 300
+# )
+# 
+# ## Calibration Slope Plot ----
+# ggplot(caltabn, aes(
+#   x = slope,
+#   y = factor(Demographic, levels = rev(unique(Demographic))))) +
+#   geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
+#   geom_errorbar(aes(xmin = slo.lci, xmax = slo.uci), height = 0.1, size = 0.4, na.rm = T) +
+#   geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
+#   scale_x_continuous(limits = c(0.6, 1.2), expand = c(0, 0),
+#                      breaks = c(0.8, 1.0, 1.2, 1.4, 1.6)) +
+#   scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
+#   labs(
+#     x = "Calibration slope",
+#     y = NULL
+#   ) +
+#   theme_bw() +
+#   theme(
+#     panel.grid.major.y = element_blank(),
+#     axis.text.y = element_text(size = 8),
+#     axis.text.x = element_text(size = 8),
+#     axis.title.x = element_text(size = 8)
+#   )
+# ggsave(
+#   filename = "output/cf2/cf2_calibration_slope_by_demographics.tiff",
+#   plot = calslope,
+#   width = 7,
+#   height = 9,
+#   dpi = 300
+# )
+# 
+# ##Observed/Expected Slope Plot ----
+# ggplot(caltabn, aes(x = oe,
+#                     y = factor(Demographic, levels = rev(unique(Demographic))))) +
+#   geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
+#   geom_errorbar(aes(xmin = oe.lci, xmax = oe.uci), height = 0.1, size = 0.4, na.rm = T) +
+#   geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
+#   scale_x_continuous(limits = c(0.9, 1.8), expand = c(0, 0),
+#                      breaks = seq(0, 2, by = 0.2)) +
+#   scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
+#   labs(
+#     x = "Observed/Expected Ratio",
+#     y = NULL
+#   ) +
+#   theme_bw() +
+#   theme(
+#     panel.grid.major.y = element_blank(),
+#     axis.text.y = element_text(size = 8),
+#     axis.text.x = element_text(size = 8),
+#     axis.title.x = element_text(size = 8)
+#   )
+# ggsave(
+#   filename = "output/cf2/cf2_obesrved_expected_by_demographics.tiff",
+#   plot = obsexp,
+#   width = 7,
+#   height = 9,
+#   dpi = 300
+# )
+# 
+# remove(blank, cal_table, calib, calib.tte, caltab, caltab_n, caltab1, caltabn, cs_tab, cstat,
+#        int, m1, m2, m3, n, n2, oe, pred, slope, tab, tabis, taboe, temp)
