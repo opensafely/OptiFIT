@@ -144,7 +144,7 @@ for (x in demographics) {
       int.lci = ci1[1],
       int.uci = ci1[2],
       
-      slope = coef(m2),
+      slope = coef(m2)["lp"],
       slo.lci = ci2["lp", 1],
       slo.uci = ci2["lp", 2]
     )
