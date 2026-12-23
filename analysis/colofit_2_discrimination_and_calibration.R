@@ -74,8 +74,7 @@ colofit<-as.data.table(colofit)
 
 #Discrimination and calibration  ----
 ##C-Statistic ----
-bz <- 0.6592014 #and store baseline hazards (was negative in model)
-colofit[, bz := 0.6592014] #for validation modelling need to remove the minus from aseline hazards
+colofit[, bz := -0.6592014]
 colofit[,a := 1.6685765*(age/100)^3 -13.9435406*(age/100)^3 * log(age/100)]
 colofit[,f := -1.9965475*(fit_value/100)^(-0.5) - 0.2657153*(fit_value/100)^(-0.5)*log(fit_value/100)]
 colofit[,p :=  0.9208493 *log(plt/100)]
@@ -83,6 +82,8 @@ colofit[,m := -3.9007829 * (mcv/100)]
 colofit[,s := 0.4543275 *(sex == 1)]
 colofit[,lp := a+f+p+m+s]
 colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
+bz <- 0.6592014 #and store baseline hazards (was negative in model)
+colofit[, bz := 0.6592014] #for validation modelling need to remove the minus from aseline hazards
 
 #For COLOFIT
 cstat <- concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
