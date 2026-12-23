@@ -83,6 +83,28 @@ colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
 bz <- 0.6592014 #and store baseline hazards (was negative in model)
 colofit[, bz := 0.6592014] #for validation modelling need to remove the minus from baseline hazards
 
+nrow(colofit)
+
+summary(colofit$fu_days)
+table(colofit$crc_1y, useNA = "always")
+
+sf
+
+sf$time[1]
+tail(sf$time, 10)
+
+max(sf$time, na.rm = TRUE)
+
+colofit[, .(
+  N = .N,
+  min_fu = min(fu_days, na.rm = TRUE),
+  median_fu = median(fu_days, na.rm = TRUE),
+  max_fu = max(fu_days, na.rm = TRUE),
+  n_365 = sum(fu_days >= 365, na.rm = TRUE),
+  n_36525 = sum(fu_days >= 365.25, na.rm = TRUE)
+)]
+
+
 # Overall observed CRC risk
 sf <- survfit(
   Surv(time = fu_days, event = crc_1y) ~ 1,
