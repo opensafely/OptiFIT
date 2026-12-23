@@ -168,11 +168,6 @@ actions:
         tab: output/cf1/cf1_table1_demographics.html
         tab_male: output/cf1/cf1_table1_demographics_male.html
         tab_female: output/cf1/cf1_table1_demographics_female.html
-        caltab: output/cf1/cf1_colofit_calib_demographics.html
-        cstats: output/cf1/cf1_c_statistic_by_demographics.png
-        intercept: output/cf1/cf1_CITL_intercept_by_demographics.png
-        calslope: output/cf1/cf1_calibration_slope_by_demographics.png
-        obsexp: output/cf1/cf1_obesrved_expected_by_demographics.png
 
   colofit_2_discrimination_and_calibration:
     run: r:v3 analysis/colofit_2_discrimination_and_calibration.R
