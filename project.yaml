@@ -192,7 +192,6 @@ actions:
       moderately_sensitive:
         tbl_comp: output/tbl_null.html
   
-        caltab: output/cf2/cf2_colofit_calib_demographics.html
         cstats: output/cf2/cf2_c_statistic_by_demographics.png
         intercept: output/cf2/cf2_CITL_intercept_by_demographics.png
         calslope: output/cf2/cf2_calibration_slope_by_demographics.png
