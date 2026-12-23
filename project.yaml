@@ -176,9 +176,16 @@ actions:
       highly_sensitive:
         cstat: output/cf2/cf2_cstat.rds
       moderately_sensitive:
-        caltab: output/cf2/cf2_cstat.html
+        cstat_tab: output/cf2/cf2_cstat.html
 
-
+  colofit_3_calibration:
+    run: r:v3 analysis/colofit_3_calibration.R
+    needs: [test_analysis_16_set_colofit_cohort]
+    outputs:
+      highly_sensitive:
+        cali: output/cf3/cf3_calibration.rds
+      moderately_sensitive:
+        cali_tab: output/cf3/cf3_calibration.html
 
 
   generate_dataset_value_null:
