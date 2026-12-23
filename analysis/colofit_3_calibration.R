@@ -139,11 +139,11 @@ for (x in demographics) {
     ci1 <- confint(m1)
     ci2 <- confint(m2)
     .(
-      intercept = coef(m1)[1],
+      intercept = coef(m1),
       int.lci = ci1[1, 1],
       int.uci = ci1[1, 2],
       
-      slope = coef(m2)["lp"],
+      slope = coef(m2),
       slo.lci = ci2["lp", 1],
       slo.uci = ci2["lp", 2]
     )
@@ -152,11 +152,8 @@ for (x in demographics) {
   calibration_list[[x]] <- result
 }
 
-tabis <- rbindlist(calibration_list, use.names = TRUE)
-
-
 # Combine demographic results
-tabis <- rbindlist(calib_list, use.names = TRUE)
+tabis <- rbindlist(calibration_list, use.names = TRUE)
 
 # Add overall calibration results
 tabis <- rbind(
