@@ -169,14 +169,14 @@ actions:
         tab_male: output/cf1/cf1_table1_demographics_male.html
         tab_female: output/cf1/cf1_table1_demographics_female.html
 
-  colofit_2_discrimination_and_calibration:
-    run: r:v3 analysis/colofit_2_discrimination_and_calibration.R
+  colofit_2_c_statistic:
+    run: r:v3 analysis/colofit_2_c_statistic.R
     needs: [test_analysis_16_set_colofit_cohort]
     outputs:
       highly_sensitive:
         cstat: output/cf2/cf2_cstat.rds
       moderately_sensitive:
-        caltab: output/cf2/output/cf2/cf2_cstat.html
+        caltab: output/cf2/cf2_cstat.html
 
 
 
