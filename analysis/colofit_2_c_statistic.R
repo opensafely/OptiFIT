@@ -66,8 +66,6 @@ npat <- function(x){
   x[, .N, by = ALF_PE]
 }
 
-var.names <- c("sex",  "agecat", "imd", "year")
-
 #Import data ----
 colofit <-readRDS("output/colofit_filtered.rds")
 colofit<-as.data.table(colofit)
@@ -85,7 +83,26 @@ colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
 bz <- 0.6592014 #and store baseline hazards (was negative in model)
 colofit[, bz := 0.6592014] #for validation modelling need to remove the minus from baseline hazards
 
-demographics <- c("sex", "agecat", "year", "imd", "eth", "reg")
+
+# Calculate overall C-statistics
+cstat <- concordance(
+  Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
+  data = colofit
+)
+cs <- cstat$concordance
+se <- sqrt(cstat$var)
+
+overall_cstat <- data.table(
+  Demographic = "Overall",
+  Category = "Overall",
+  N = nrow(colofit),
+  c_stat = cs,
+  cs.lci = cs - (1.96 * se),
+  cs.uci = cs + (1.96 * se)
+)
+
+# Calculate C-statistics by variables
+demographics <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 cstat_list <- list()
 
 for (x in demographics) {
@@ -110,9 +127,10 @@ caltab[, cs.lci := c_stat - (1.96 * se)]
 caltab[, cs.uci := c_stat + (1.96 * se)]
 caltab[, c("var", "se") := NULL]
 
-n_list <- list()
 
 # Overall sample size
+n_list <- list()
+
 n_list[["Overall"]] <- data.table(
   Demographic = "Overall",
   Category = "Overall",
@@ -129,23 +147,6 @@ for (x in demographics) {
 
 # Combine sample sizes
 n_table <- rbindlist(n_list, use.names = TRUE, fill = TRUE)
-
-# Calculate overall C-statistics
-cstat <- concordance(
-  Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
-  data = colofit
-)
-cs <- cstat$concordance
-se <- sqrt(cstat$var)
-
-overall_cstat <- data.table(
-  Demographic = "Overall",
-  Category = "Overall",
-  N = nrow(colofit),
-  c_stat = cs,
-  cs.lci = cs - (1.96 * se),
-  cs.uci = cs + (1.96 * se)
-)
 
 caltab[, Category := as.character(Category)]
 n_table[, Category := as.character(Category)]
