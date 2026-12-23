@@ -196,6 +196,15 @@ actions:
       moderately_sensitive:
         oe_tab: output/cf4/cf4_obs_exp.html
 
+  colofit_5_combined_table:
+    run: r:v3 analysis/colofit_5_combined_table.R
+    needs: [colofit_2_c_statistic, colofit_3_calibration, colofit_4_observed_expected]
+    outputs:
+      highly_sensitive:
+        combined: output/cf5/cf5_combined_table.rds
+      moderately_sensitive:
+        combined_tab: output/cf5/cf5_combined_table.html
+
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
     outputs:
