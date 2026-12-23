@@ -81,7 +81,12 @@ fit[!is.na(latest_registration_end) & latest_registration_end < fitdate, .N]
 
 # Set start and end ----
 setnames(fit, c("earliest_registration_start", "latest_registration_end"), c("regstart", "regend"))
-fit[, fit1y := as.IDate(as.Date(fitdate) + lubridate::years(1))]
+fit[, fit1y := as.IDate(
+  as.Date(fitdate) + lubridate::years(1)
+)]
+
+fit[is.na(fitdate), .N]
+fit[is.na(fit1y), .N]
 
 fit[, fu_date := pmin(
   ddate,
@@ -122,23 +127,7 @@ fit[, .(
   zero_fu_days = sum(fu_days == 0, na.rm = TRUE)
 )]
 
-fit[fu_days > 366, .(
-  fitdate,
-  ddate,
-  crc_date,
-  regend,
-  fu_date,
-  fu_days,
-  fit1y,
-  max_allowed = as.IDate(
-    as.Date(fitdate) + lubridate::years(1)
-  )
-)][order(-fu_days)]
 
-sapply(
-  fit[, .(fitdate, ddate, crc_date, regend, fit1y, fu_date)],
-  class
-)
 
 saveRDS(fit, "output/managed_data_6_follow_up.rds")
 #fit <- readRDS("output/managed_data_6_follow_up.rds")
