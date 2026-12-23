@@ -222,7 +222,7 @@ eth_gp = (
 # Create the dataset and define the population
 dataset = create_dataset()
 dataset.define_population(eligible_cohort)
-dataset.configure_dummy_data(population_size=10000, timeout=900)
+dataset.configure_dummy_data(population_size=30000, timeout=3600)
 
 ## Demographics and index FIT
 dataset.sex = patients.sex
