@@ -119,78 +119,11 @@ overall_calibration <- merge(
 )
 
 demographics <- c("year", "sex",  "agecat", "eth", "imd", "reg")
-
 calibration_list <- list()
 
-for (x in demographics) {
-  
-  cat("\n====================================\n")
-  cat("DEMOGRAPHIC:", x, "\n")
-  cat("====================================\n")
-  
-  check <- colofit[, {
-    .(
-      N = .N,
-      CRC = sum(crc_1y == 1, na.rm = TRUE),
-      lp_missing = sum(!is.finite(lp)),
-      lp_unique = uniqueN(lp[is.finite(lp)]),
-      predict_missing = sum(!is.finite(colofit_surv_predict)),
-      predict_zero = sum(colofit_surv_predict == 0, na.rm = TRUE),
-      bz_missing = sum(!is.finite(bz)),
-      bz_zero = sum(bz == 0, na.rm = TRUE),
-      bz_negative = sum(bz < 0, na.rm = TRUE)
-    )
-  }, by = .(Category = get(x))]
-  
-  print(check)
-}
-
-for (x in demographics) {
-
-  cat("\nChecking confidence intervals:", x, "\n")
-
-  result <- colofit[, {
-
-    m1 <- glm(
-      crc_1y ~ offset(log(colofit_surv_predict)),
-      family = poisson,
-      data = .SD
-    )
-
-    m2 <- glm(
-      crc_1y ~ lp + offset(log(bz)),
-      family = poisson,
-      data = .SD
-    )
-
-    ci1 <- tryCatch(
-      confint(m1),
-      error = function(e) e
-    )
-
-    ci2 <- tryCatch(
-      confint(m2),
-      error = function(e) e
-    )
-
-    .(
-      N = .N,
-      CRC = sum(crc_1y == 1),
-      ci1_success = !inherits(ci1, "error"),
-      ci2_success = !inherits(ci2, "error"),
-      ci1_dimensions = if (inherits(ci1, "error")) NA_character_
-                       else paste(dim(ci1), collapse = " x "),
-      ci2_dimensions = if (inherits(ci2, "error")) NA_character_
-                       else paste(dim(ci2), collapse = " x ")
-    )
-
-  }, by = .(Category = get(x))]
-
-  result[, Demographic := x]
-
-  print(result)
-}
-
+coef(m1)
+summary(m1)
+confint.default(m1)
 ################################################################
 for (x in demographics) {
   cat("Calculating calibration:", x, "\n")
