@@ -65,7 +65,7 @@ npat <- function(x){
   x[, .N, by = ALF_PE]
 }
 
-var.names <- c("sex",  "agecat", "imd", "year")
+var.names <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 
 #Import data ----
 colofit <-readRDS("output/colofit_filtered.rds")
