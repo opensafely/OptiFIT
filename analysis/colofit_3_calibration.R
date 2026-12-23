@@ -146,47 +146,49 @@ for (x in demographics) {
 }
 
 for (x in demographics) {
-  
-  cat("\nChecking:", x, "\n")
-  
-  for (g in unique(colofit[[x]])) {
-    
-    d <- colofit[get(x) == g]
-    
-    cat("\nCategory:", g,
-        "| N:", nrow(d),
-        "| CRC:", sum(d$crc_1y == 1, na.rm = TRUE), "\n")
-    
-    m1 <- tryCatch(
-      glm(
-        crc_1y ~ offset(log(colofit_surv_predict)),
-        family = poisson,
-        data = d
-      ),
+
+  cat("\nChecking confidence intervals:", x, "\n")
+
+  result <- colofit[, {
+
+    m1 <- glm(
+      crc_1y ~ offset(log(colofit_surv_predict)),
+      family = poisson,
+      data = .SD
+    )
+
+    m2 <- glm(
+      crc_1y ~ lp + offset(log(bz)),
+      family = poisson,
+      data = .SD
+    )
+
+    ci1 <- tryCatch(
+      confint(m1),
       error = function(e) e
     )
-    
-    m2 <- tryCatch(
-      glm(
-        crc_1y ~ lp + offset(log(bz)),
-        family = poisson,
-        data = d
-      ),
+
+    ci2 <- tryCatch(
+      confint(m2),
       error = function(e) e
     )
-    
-    if (inherits(m1, "error")) {
-      cat("M1 ERROR:", conditionMessage(m1), "\n")
-    } else {
-      cat("M1 intercept:", coef(m1), "\n")
-    }
-    
-    if (inherits(m2, "error")) {
-      cat("M2 ERROR:", conditionMessage(m2), "\n")
-    } else {
-      cat("M2 slope:", coef(m2)["lp"], "\n")
-    }
-  }
+
+    .(
+      N = .N,
+      CRC = sum(crc_1y == 1),
+      ci1_success = !inherits(ci1, "error"),
+      ci2_success = !inherits(ci2, "error"),
+      ci1_dimensions = if (inherits(ci1, "error")) NA_character_
+                       else paste(dim(ci1), collapse = " x "),
+      ci2_dimensions = if (inherits(ci2, "error")) NA_character_
+                       else paste(dim(ci2), collapse = " x ")
+    )
+
+  }, by = .(Category = get(x))]
+
+  result[, Demographic := x]
+
+  print(result)
 }
 
 ################################################################
