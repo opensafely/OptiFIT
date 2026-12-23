@@ -107,5 +107,49 @@ fit[, .(
   sd = sd(fu_days, na.rm = TRUE)
 )]
 
+fit[is.na(fu_days), .(
+  total = .N,
+  missing_fitdate = sum(is.na(fitdate)),
+  missing_fu_date = sum(is.na(fu_date)),
+  missing_ddate = sum(is.na(ddate)),
+  missing_crc_date = sum(is.na(crc_date)),
+  missing_regend2 = sum(is.na(regend2))
+)]
+
+fit[, .(
+  total = .N,
+  missing_fu_days = sum(is.na(fu_days)),
+  infinite_fu_days = sum(is.infinite(fu_days)),
+  negative_fu_days = sum(fu_days < 0, na.rm = TRUE),
+  zero_fu_days = sum(fu_days == 0, na.rm = TRUE)
+)]
+
+fit[fu_days > 366, .(
+  fitdate,
+  ddate,
+  crc_date,
+  regend2,
+  fu_date,
+  fu_days,
+  max_allowed = as.IDate(
+    as.Date(fitdate) + lubridate::years(1)
+  )
+)][order(-fu_days)]
+
+sapply(
+  fit[, .(fitdate, ddate, crc_date, regend2, fu_date)],
+  class
+)
+
+fit[, cap_date := as.IDate(
+  as.Date(fitdate) + lubridate::years(1)
+)]
+
+fit[, .(
+  total = .N,
+  exceeding_cap = sum(fu_date > cap_date, na.rm = TRUE),
+  max_followup = max(fu_days, na.rm = TRUE)
+)]
+
 saveRDS(fit, "output/managed_data_6_follow_up.rds")
 #fit <- readRDS("output/managed_data_6_follow_up.rds")

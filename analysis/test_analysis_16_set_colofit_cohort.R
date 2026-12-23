@@ -29,7 +29,19 @@ colofit[, fu_date := pmin(
   as.IDate(as.Date(fitdate) + 365.25),
   na.rm = TRUE
 )]
+
 colofit[, fu_days := as.integer(fu_date - fitdate)]
+colofit[, .(
+  n = .N,
+  missing = sum(is.na(fu_days)),
+  min = min(fu_days, na.rm = TRUE),
+  q1 = quantile(fu_days, 0.25, na.rm = TRUE),
+  median = median(fu_days, na.rm = TRUE),
+  mean = mean(fu_days, na.rm = TRUE),
+  q3 = quantile(fu_days, 0.75, na.rm = TRUE),
+  max = max(fu_days, na.rm = TRUE),
+  sd = sd(fu_days, na.rm = TRUE)
+)]
 
 colofit[, imd := as.integer(factor(
   imd5,
@@ -69,8 +81,8 @@ colofit[, reg := match(
 # 7	Yorkshire and The Humber
 
 # Remember to use ADJVALUE****
-setnames(colofit, c("fitage", "adjvalue", "crc1y", "patient_id", "fityear"),
-         c("age", "fit_value", "crc_1y", "id", "year"))
+setnames(colofit, c("fitage", "adjvalue", "age_cat", "crc1y", "patient_id", "fityear"),
+         c("age", "fit_value", "agecat", "crc_1y", "id", "year"))
 colofit[, .(
   N = .N,
   pct = round(.N / nrow(colofit) * 100, 1)
@@ -86,6 +98,6 @@ saveRDS(colofit, "output/colofit.rds")
 colofit_filtered <- colofit[bld == TRUE]
 colofit_filtered[, .N, keyby=fit10]
 
-saveRDS(colofit, "output/colofit_filtered.rds")
+saveRDS(colofit_filtered, "output/colofit_filtered.rds")
 #colofit_filtered <- readRDS("output/colofit_filtered.rds")
 
