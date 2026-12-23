@@ -121,10 +121,7 @@ overall_calibration <- merge(
 demographics <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 calibration_list <- list()
 
-coef(m1)
-summary(m1)
-confint.default(m1)
-################################################################
+
 for (x in demographics) {
   cat("Calculating calibration:", x, "\n")
   result <- colofit[, {
@@ -143,9 +140,9 @@ for (x in demographics) {
     ci1 <- confint(m1)
     ci2 <- confint(m2)
     .(
-      intercept = coef(m1),
-      int.lci = ci1[1, 1],
-      int.uci = ci1[1, 2],
+      intercept = coef(m1)[1],
+      int.lci = ci1[1],
+      int.uci = ci1[2],
       
       slope = coef(m2),
       slo.lci = ci2["lp", 1],
