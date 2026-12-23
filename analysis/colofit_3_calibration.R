@@ -121,6 +121,75 @@ overall_calibration <- merge(
 demographics <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 
 calibration_list <- list()
+
+for (x in demographics) {
+  
+  cat("\n====================================\n")
+  cat("DEMOGRAPHIC:", x, "\n")
+  cat("====================================\n")
+  
+  check <- colofit[, {
+    .(
+      N = .N,
+      CRC = sum(crc_1y == 1, na.rm = TRUE),
+      lp_missing = sum(!is.finite(lp)),
+      lp_unique = uniqueN(lp[is.finite(lp)]),
+      predict_missing = sum(!is.finite(colofit_surv_predict)),
+      predict_zero = sum(colofit_surv_predict == 0, na.rm = TRUE),
+      bz_missing = sum(!is.finite(bz)),
+      bz_zero = sum(bz == 0, na.rm = TRUE),
+      bz_negative = sum(bz < 0, na.rm = TRUE)
+    )
+  }, by = .(Category = get(x))]
+  
+  print(check)
+}
+
+for (x in demographics) {
+  
+  cat("\nChecking:", x, "\n")
+  
+  for (g in unique(colofit[[x]])) {
+    
+    d <- colofit[get(x) == g]
+    
+    cat("\nCategory:", g,
+        "| N:", nrow(d),
+        "| CRC:", sum(d$crc_1y == 1, na.rm = TRUE), "\n")
+    
+    m1 <- tryCatch(
+      glm(
+        crc_1y ~ offset(log(colofit_surv_predict)),
+        family = poisson,
+        data = d
+      ),
+      error = function(e) e
+    )
+    
+    m2 <- tryCatch(
+      glm(
+        crc_1y ~ lp + offset(log(bz)),
+        family = poisson,
+        data = d
+      ),
+      error = function(e) e
+    )
+    
+    if (inherits(m1, "error")) {
+      cat("M1 ERROR:", conditionMessage(m1), "\n")
+    } else {
+      cat("M1 intercept:", coef(m1), "\n")
+    }
+    
+    if (inherits(m2, "error")) {
+      cat("M2 ERROR:", conditionMessage(m2), "\n")
+    } else {
+      cat("M2 slope:", coef(m2)["lp"], "\n")
+    }
+  }
+}
+
+################################################################
 for (x in demographics) {
   cat("Calculating calibration:", x, "\n")
   result <- colofit[, {
