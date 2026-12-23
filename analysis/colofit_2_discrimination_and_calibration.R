@@ -85,501 +85,98 @@ colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
 bz <- 0.6592014 #and store baseline hazards (was negative in model)
 colofit[, bz := 0.6592014] #for validation modelling need to remove the minus from baseline hazards
 
-colofit[, .(
-  total = .N,
-  missing = sum(is.na(colofit_surv_predict)),
-  zero = sum(colofit_surv_predict == 0, na.rm = TRUE),
-  negative = sum(colofit_surv_predict < 0, na.rm = TRUE),
-  above_one = sum(colofit_surv_predict > 1, na.rm = TRUE),
-  infinite = sum(is.infinite(colofit_surv_predict)),
-  minimum = min(colofit_surv_predict, na.rm = TRUE),
-  maximum = max(colofit_surv_predict, na.rm = TRUE)
-)]
+demographics <- c("sex", "agecat", "year", "imd", "eth", "reg")
+cstat_list <- list()
 
-#For COLOFIT
-cstat <- concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
-                     data = colofit) 
+for (x in demographics) {
+  cat("Calculating C-statistic:", x, "\n")
+  result <- colofit[, {
+    fit <- concordance(
+      Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict)
+    )
+    .(
+      c_stat = fit$concordance,
+      var = fit$var
+    )
+  }, by = .(Category = get(x))]
+  result[, Demographic := x]
+  cstat_list[[x]] <- result
+}
+
+caltab <- rbindlist(cstat_list, use.names = TRUE)
+
+caltab[, se := sqrt(var)]
+caltab[, cs.lci := c_stat - (1.96 * se)]
+caltab[, cs.uci := c_stat + (1.96 * se)]
+caltab[, c("var", "se") := NULL]
+
+n_list <- list()
+
+# Overall sample size
+n_list[["Overall"]] <- data.table(
+  Demographic = "Overall",
+  Category = "Overall",
+  N = nrow(colofit)
+)
+
+# Sample size by demographic category
+for (x in demographics) {
+  n <- colofit[, .(N = .N),
+               by = .(Category = get(x))]
+  n[, Demographic := x]
+  n_list[[x]] <- n
+}
+
+# Combine sample sizes
+n_table <- rbindlist(n_list, use.names = TRUE, fill = TRUE)
+
+# Calculate overall C-statistics
+cstat <- concordance(
+  Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
+  data = colofit
+)
 cs <- cstat$concordance
 se <- sqrt(cstat$var)
 
-cs_tab <- data.table(
+overall_cstat <- data.table(
   Demographic = "Overall",
-  cstat = cs,
-  cs.lci = cs - (se * 1.96),
-  cs.uci = cs + (se * 1.96)
+  Category = "Overall",
+  N = nrow(colofit),
+  c_stat = cs,
+  cs.lci = cs - (1.96 * se),
+  cs.uci = cs + (1.96 * se)
 )
 
-calib.tte <- copy(cs_tab)
+caltab[, Category := as.character(Category)]
+n_table[, Category := as.character(Category)]
+overall_cstat[, Category := as.character(Category)]
 
+# Merge subgroup sample sizes
+caltab <- merge(
+  caltab,
+  n_table,
+  by = c("Demographic", "Category"),
+  all.x = TRUE
+)
 
-##Calibration intercept (slope fixed to 1)  -----
-cat("Fitting m1\n")
-m1 <- glm(crc_1y ~ offset(log(colofit_surv_predict)), family= "poisson", data = colofit)
+# Add overall C-statistic row
+caltab <- rbind(
+  overall_cstat,
+  caltab,
+  fill = TRUE
+)
 
-cat("Fitting m2\n")
-m2 <- glm(crc_1y ~ lp + offset(log(bz)), family= "poisson", data = colofit)
+setcolorder(caltab, c(
+  "Demographic",
+  "Category",
+  "N",
+  setdiff(names(caltab), c("Demographic", "Category", "N"))
+))
 
-calib.tte[, intercept := as.data.table(m1$coef)][
-  , int.lci := as.data.table(confint(m1)[1])][
-    , int.uci := as.data.table(confint(m1)[2])]
-#slope
-m2$coef[2]
-calib.tte[, slope := as.data.table(m2$coef[2])][
-  , slo.lci := as.data.table(confint(m2)[2, 1])][
-    , slo.uci := as.data.table(confint(m2)[2, 2])]
-
-##Observed/expected ratio - using KM for observed ----
-obs <- 1 - (summary(survfit(Surv(time = fu_days, event = crc_1y) ~  1, data = colofit, id = id), time = 365)$surv)
-se_obs <- summary(survfit(Surv(time = fu_days, event = crc_1y) ~  1, data = colofit, id = id), time = 365)$std.err
-exp <- colofit[, mean(colofit_surv_predict)]
-oe <- obs/exp #overall observed over expected ratio
-se_oe <- se_obs/exp
-calib.tte[, oe := oe][, oe.lci := oe - (1.96*se_oe)][, oe.uci := oe + (1.96*se_oe)]
-
-#now group into deciles for plot
-calib <- copy(colofit)
-calib[, decile := cut(colofit_surv_predict,
-                      breaks = quantile(colofit_surv_predict, probs = seq(0, 1, by = 0.1)),
-                      include.lowest = TRUE)]
-
-cat("Fitting m3\n")
-m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poisson", data = calib)
-
-# # REVIEW THIS Calculate observed and expected per decile
-# cal_table <- data.table(decile = levels(calib$decile),
-#                         obs = 1 - summary(survfit(Surv(time = fu_days, event = crc_1y) ~ decile, 
-#                                                   data = calib, id = id),
-#                                           time = 365.25)$surv)
-# pred <-  calib[, mean(colofit_surv_predict), keyby = decile]
-# setnames(pred, "V1", "pred")
-# cal_table <- merge(cal_table, pred)
-# 
-# m3oe <- exp(coef(m3))
-# cal_table[, oe := obs/pred] #similar o/e either method for both groups
-# cal_table[, m3oe := as.data.table(m3oe)]
-# cal_table[, predicted_adjusted := pred * m3oe]
-# 
-# 
-# #original plot using data itself
-# ggplot(cal_table, aes(x = pred, y = obs)) +
-#   geom_point(size = 2) +
-#   geom_smooth(method = "loess", se = TRUE, color = "blue") +
-#   geom_abline(intercept = 0, slope = 1, colour = "black", linetype = "dashed") +
-#   #xlim(0, 1) +
-#   #ylim(0, 1) +
-#   labs(
-#     x = "Predicted risk",
-#     y = "Observed risk",
-#     title = "Calibration Plot") +  
-#   theme_minimal()
-# 
-# ggsave(last_plot(), file = "plots/calibration_plot.tiff")
-# 
-# 
-# ggplot(cal_table, aes(x = pred, y = obs)) +
-#   geom_point(size = 2) +
-#   geom_smooth(method = "loess", se = TRUE, color = "blue") +
-#   geom_abline(intercept = 0, slope = 1, colour = "black", linetype = "dashed") +
-#  xlim(0, 0.05) +
-#   ylim(0, 0.05) +
-#   labs(
-#     x = "Predicted risk",
-#     y = "Observed risk",
-#     title = "Calibration Plot") +  
-#   theme_minimal()
-# 
-# ggsave(last_plot(), file = "plots/calibration_plot_zoomed.tiff")
-# 
-# 
-# 
-# #plot using poisson model
-# ggplot(cal_table, aes(x = pred, y = obs)) +
-#   geom_point(size = 2) +
-#   geom_line(aes(y = predicted_adjusted), color = "blue") +
-#   geom_abline(intercept = 0, slope = 1, colour = "black", linetype = "dashed") +
-#   #xlim(0, 1) +
-#   #ylim(0, 1) +
-#   labs(
-#     x = "Predicted risk",
-#     y = "Observed risk",
-#     title = "Calibration Plot") +  
-#   theme_minimal()
-# 
-# ggsave(last_plot(), file = "plots/calibration_plot_poisson.tiff")
-
-
-#Calibration by demographics ----
-cat("Group demographics\n")
-demographics<-c("sex", "agecat", "year", "imd", "eth", "reg")
-
-
-## c-statistic
-cat("c-stats\n")
-i <- 1
-for (x in demographics){
-  cstat <- colofit[, .(c_stat = concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict))$concordance), keyby = get(x)]
-  var <- colofit[, .(var = concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict))$var), keyby = get(x)]
-  cs_tab <- merge(cstat, var)
-  if (i == 1) {
-    caltab <- copy(cs_tab)
-  } else {
-    caltab <- rbind(caltab, cs_tab, use.names = F)
-  }
-  i <- i + 1
-}
-setnames(caltab, "get", "Demographic")
-caltab[,
-       se := sqrt(var)][,
-                        cs.lci := c_stat - (se * 1.96)][,
-                                                        cs.uci := c_stat + (se * 1.96)
-                        ]
-caltab[, c("se", "var") := NULL]
-
-
-## intercept
-cat("intercept\n")
-i <- 1
-for (x in demographics){
-  int <- colofit[, .(m1 = .(glm(crc_1y ~ offset(log(colofit_surv_predict)),
-                                family = "poisson",
-                                data = .SD)
-  )),
-  keyby = get(x)]
-  int[,
-      intercept := coef(m1[[1]])[1],
-      keyby = get
-  ][,
-    int.lci := confint(m1[[1]])[1],  # lower CI
-    keyby = get
-  ][,
-    int.uci := confint(m1[[1]])[2],  # upper CI
-    keyby = get
-  ]
-
-## slope
-  slope <- colofit[, .(m2 = .(glm(crc_1y ~ lp + offset(log(bz)),
-                                  family = "poisson",
-                                  data = .SD)
-  )),
-  keyby = get(x)]
-  slope[,
-        slope := coef(m2[[1]])["lp"],     #lp/slope coef
-        keyby = get
-  ][,
-    slo.lci := confint(m2[[1]])["lp", 1],  # lower CI
-    keyby = get
-  ][,
-    slo.uci := confint(m2[[1]])["lp", 2],  # upper CI
-    keyby = get
-  ]
-
-  tab <- merge(int, slope)
-  if (i == 1) {
-    tabis <- copy(tab)
-  } else {
-    tabis <- rbind(tabis, tab, use.names = F)
-  }
-  i <- i + 1
-}
-setnames(tabis, "get", "Demographic")
-tabis[, c("m1", "m2") := NULL]
-caltab <- merge(caltab, tabis)
-
-# #Observed/Expected
-# cat("obs/exp\n")
-# i <- 1
-# for (x in demographics){
-#   oe <- colofit[, {
-#     sf <- survfit(Surv(time = fu_days, event = crc_1y) ~ 1, data = .SD, id = id)
-#     .(obs = 1 - summary(sf, time = 365)$surv,
-#       se  = summary(sf, time = 365)$std.err,
-#       exp = mean(colofit_surv_predict))
-#   },
-#   keyby = get(x)
-#   ]
-#   oe[, oe := obs/exp]
-#   oe[, se_oe := se/exp]
-#   oe[, oe.lci := oe - (1.96*se_oe)]
-#   oe[, oe.uci := oe + (1.96*se_oe)]
-#   #table building
-#   if (i == 1) {
-#     taboe <- copy(oe)
-#   } else {
-#     taboe <- rbind(taboe, oe)
-#   }
-#   i <- i + 1
-# }
-# setnames(taboe, "get", "Demographic")
-# caltab <- merge(caltab, taboe) #keep taboe if need obs or expected again
-# caltab[, c("obs", "se", "exp", "se_oe") := NULL]
-# calib.tte[, exp.int:=exp(intercept)]
-# caltab[, exp.int := exp(intercept)] #can approximate CIs by exp the int.lci and int.uci later if required
-# setnames(caltab, "c_stat", "cstat")
-# caltab1 <- rbind(calib.tte, caltab)
-# 
-# 
-# ## Calibration by IMD ----
-# imd<-c("imd")
-# 
-# 
-# ## c-statistic
-# i <- 1
-# for (x in imd){
-#   cstat <- colofit[, .(c_stat = concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict))$concordance), keyby = get(x)]
-#   var <- colofit[, .(var = concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict))$var), keyby = get(x)]
-#   cs_tab <- merge(cstat, var)
-#   if (i == 1) {
-#     caltab <- copy(cs_tab)
-#   } else {
-#     caltab <- rbind(caltab, cs_tab, use.names = F)
-#   }
-#   i <- i + 1
-# }
-# setnames(caltab, "get", "Demographic")
-# caltab[,
-#        se := sqrt(var)][,
-#                         cs.lci := c_stat - (se * 1.96)][,
-#                                                         cs.uci := c_stat + (se * 1.96)
-#                         ]
-# caltab[, c("se", "var") := NULL]
-# 
-# 
-# ##
-# i <- 1
-# for (x in imd){
-#   int <- colofit[, .(m1 = .(glm(crc_1y ~ offset(log(colofit_surv_predict)),
-#                                 family = "poisson",
-#                                 data = .SD)
-#   )),
-#   keyby = get(x)]
-#   int[,
-#       intercept := coef(m1[[1]])[1],
-#       keyby = get
-#   ][,
-#     int.lci := confint(m1[[1]])[1],  # lower CI
-#     keyby = get
-#   ][,
-#     int.uci := confint(m1[[1]])[2],  # upper CI
-#     keyby = get
-#   ]
-# 
-#   #slope
-#   slope <- colofit[, .(m2 = .(glm(crc_1y ~ lp + offset(log(bz)),
-#                                   family = "poisson",
-#                                   data = .SD)
-#   )),
-#   keyby = get(x)]
-#   slope[,
-#         slope := coef(m2[[1]])["lp"],     #lp/slope coef
-#         keyby = get
-#   ][,
-#     slo.lci := confint(m2[[1]])["lp", 1],  # lower CI
-#     keyby = get
-#   ][,
-#     slo.uci := confint(m2[[1]])["lp", 2],  # upper CI
-#     keyby = get
-#   ]
-# 
-#   tab <- merge(int, slope)
-#   if (i == 1) {
-#     tabis <- copy(tab)
-#   } else {
-#     tabis <- rbind(tabis, tab, use.names = F)
-#   }
-#   i <- i + 1
-# }
-# setnames(tabis, "get", "Demographic")
-# tabis[, c("m1", "m2") := NULL]
-# caltab <- merge(caltab, tabis)
-# 
-# #Observed/Expected
-# i <- 1
-# for (x in imd){
-#   oe <- colofit[, {
-#     sf <- survfit(Surv(time = fu_days, event = crc_1y) ~ 1, data = .SD, id = id)
-#     .(obs = 1 - summary(sf, time = 365)$surv,
-#       se  = summary(sf, time = 365)$std.err,
-#       exp = mean(colofit_surv_predict))
-#   },
-#   keyby = get(x)
-#   ]
-#   oe[, oe := obs/exp]
-#   oe[, se_oe := se/exp]
-#   oe[, oe.lci := oe - (1.96*se_oe)]
-#   oe[, oe.uci := oe + (1.96*se_oe)]
-#   #table building
-#   if (i == 1) {
-#     taboe <- copy(oe)
-#   } else {
-#     taboe <- rbind(taboe, oe)
-#   }
-#   i <- i + 1
-# }
-# setnames(taboe, "get", "Demographic")
-# caltab <- merge(caltab, taboe) #keep taboe if need obs or expected again
-# caltab[, c("obs", "se", "exp", "se_oe") := NULL]
-# calib.tte[, exp.int:=exp(intercept)]
-# caltab[, exp.int := exp(intercept)] #can approximate CIs by exp the int.lci and int.uci later if required
-# setnames(caltab, "c_stat", "cstat")
-# caltab <- rbind(caltab1, caltab)
-# caltab[2, 1:="Male"]
-# caltab[3, 1:="Female"]
-# 
-# 
-# #save discrimination and calibration table
-# print(xtable(caltab, digits = 4),
-#       type = "html",
-#       file = ("output/cf2/cf2_colofit_calib_demographics.html"),
-#       include.rownames = F)
-
-# ##Harrell's C Plot ----
-# demographics<-c("sex", "agecat", "year", "imd_cat", "eth", "reg")
-#
-#
-# n <- as.data.table(colofit[, .N])
-# n[, Demographic := "Overall"]
-# setnames(n, "V1", "N")
-# setcolorder(n, c("Demographic", "N"))
-# for (x in demographics){
-#   n2 <- colofit[, .N, keyby = get(x)]
-#   n <- rbind(n, n2, use.names = F)
-# }
-# n<-n[,2]
-#
-# caltab_n<-cbind(caltab, n)
-#
-# blank <- caltab_n[0][1]
-# blank[, Demographic := " "]
-#
-# caltabn <- rbind( #needs editing no of line
-#   caltab_n[1],
-#   blank,
-#   caltab_n[2:3],
-#   blank,
-#   caltab_n[4:8],
-#   blank,
-#   caltab_n[9:13],
-#   blank,
-#   caltab_n[14:18],
-#   blank,
-#   caltab_n[19:21])
-# caltabn[2, Demographic := "Sex"]
-# caltabn[5, Demographic := "Age group (years)"]
-# caltabn[11, Demographic := "Year of FIT"]
-# caltabn[17, Demographic := "Index of Multiple Deprivation (IMD)"]
-# caltabn<-caltabn[1:22,] #add eth
-#
-# ggplot(caltabn, aes(
-#   x = cstat,
-#   y = factor(Demographic, levels = rev(unique(Demographic))))) +
-#   geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
-#   geom_errorbar(aes(xmin = cs.lci, xmax = cs.uci), height = 0.1, size = 0.4, na.rm = T) +
-#   geom_vline(xintercept = 0.5, linetype = "dashed", colour = "grey50") +
-#   scale_x_continuous(limits = c(0.5, 1), expand = c(0, 0)) +
-#   scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
-#   labs(
-#     x = "Harrell's C",
-#     y = NULL
-#   ) +
-#   theme_bw() +
-#   theme(
-#     panel.grid.major.y = element_blank(),
-#     axis.text.y = element_text(size = 8),
-#     axis.text.x = element_text(size = 8),
-#     axis.title.x = element_text(size = 8)
-#   )
-# ggsave(
-#   filename = "output/cf2/cf2_c_statistic_by_demographics.tiff",
-#   plot = cstats,
-#   width = 7,
-#   height = 9,
-#   dpi = 300
-# )
-#
-# ## CITL Intercept Plot ----
-# ggplot(caltabn, aes(
-#   x = intercept,
-#   y = factor(Demographic, levels = rev(unique(Demographic))))) +
-#   geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
-#   geom_errorbar(aes(xmin = int.lci, xmax = int.uci), height = 0.1, size = 0.4, na.rm = T) +
-#   geom_vline(xintercept = 0, linetype = "dashed", colour = "grey50") +
-#   scale_x_continuous(limits = c(-0.2, 0.6), expand = c(0, 0)) +
-#   scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
-#   labs(
-#     x = "CITL (intercept)",
-#     y = NULL
-#   ) +
-#   theme_bw() +
-#   theme(
-#     panel.grid.major.y = element_blank(),
-#     axis.text.y = element_text(size = 8),
-#     axis.text.x = element_text(size = 8),
-#     axis.title.x = element_text(size = 8)
-#   )
-# ggsave(
-#   filename = "output/cf2/cf2_CITL_intercept_by_demographics.tiff",
-#   plot = intercept,
-#   width = 7,
-#   height = 9,
-#   dpi = 300
-# )
-#
-# ## Calibration Slope Plot ----
-# ggplot(caltabn, aes(
-#   x = slope,
-#   y = factor(Demographic, levels = rev(unique(Demographic))))) +
-#   geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
-#   geom_errorbar(aes(xmin = slo.lci, xmax = slo.uci), height = 0.1, size = 0.4, na.rm = T) +
-#   geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
-#   scale_x_continuous(limits = c(0.6, 1.2), expand = c(0, 0),
-#                      breaks = c(0.8, 1.0, 1.2, 1.4, 1.6)) +
-#   scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
-#   labs(
-#     x = "Calibration slope",
-#     y = NULL
-#   ) +
-#   theme_bw() +
-#   theme(
-#     panel.grid.major.y = element_blank(),
-#     axis.text.y = element_text(size = 8),
-#     axis.text.x = element_text(size = 8),
-#     axis.title.x = element_text(size = 8)
-#   )
-# ggsave(
-#   filename = "output/cf2/cf2_calibration_slope_by_demographics.tiff",
-#   plot = calslope,
-#   width = 7,
-#   height = 9,
-#   dpi = 300
-# )
-#
-# ##Observed/Expected Slope Plot ----
-# ggplot(caltabn, aes(x = oe,
-#                     y = factor(Demographic, levels = rev(unique(Demographic))))) +
-#   geom_point(aes(size = N), shape = 16, colour = "blue", na.rm = T) +
-#   geom_errorbar(aes(xmin = oe.lci, xmax = oe.uci), height = 0.1, size = 0.4, na.rm = T) +
-#   geom_vline(xintercept = 1, linetype = "dashed", colour = "grey50") +
-#   scale_x_continuous(limits = c(0.9, 1.8), expand = c(0, 0),
-#                      breaks = seq(0, 2, by = 0.2)) +
-#   scale_size_continuous(range = c(0.4, 2), guide = "none") +  # adjust min/max circle size
-#   labs(
-#     x = "Observed/Expected Ratio",
-#     y = NULL
-#   ) +
-#   theme_bw() +
-#   theme(
-#     panel.grid.major.y = element_blank(),
-#     axis.text.y = element_text(size = 8),
-#     axis.text.x = element_text(size = 8),
-#     axis.title.x = element_text(size = 8)
-#   )
-# ggsave(
-#   filename = "output/cf2/cf2_obesrved_expected_by_demographics.tiff",
-#   plot = obsexp,
-#   width = 7,
-#   height = 9,
-#   dpi = 300
-# )
-#
-# remove(blank, cal_table, calib, calib.tte, caltab, caltab_n, caltab1, caltabn, cs_tab, cstat,
-#        int, m1, m2, m3, n, n2, oe, pred, slope, tab, tabis, taboe, temp)
+saveRDS(caltab, "output/cf2/cf2_cstat.rds")
+print(
+  xtable(caltab),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/cf2/cf2_cstat.html"
+)

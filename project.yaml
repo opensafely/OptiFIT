@@ -173,8 +173,10 @@ actions:
     run: r:v3 analysis/colofit_2_discrimination_and_calibration.R
     needs: [test_analysis_16_set_colofit_cohort]
     outputs:
+      highly_sensitive:
+        cstat: output/cf2/cf2_cstat.rds
       moderately_sensitive:
-        caltab: output/cf2/cf2_colofit_calib_demographics.html
+        caltab: output/cf2/output/cf2/cf2_cstat.html
 
 
 
