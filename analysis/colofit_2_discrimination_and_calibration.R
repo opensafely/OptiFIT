@@ -85,6 +85,20 @@ colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
 bz <- 0.6592014 #and store baseline hazards (was negative in model)
 colofit[, bz := 0.6592014] #for validation modelling need to remove the minus from baseline hazards
 
+str(colofit$crc_1y)
+
+table(colofit$crc_1y, useNA = "always")
+
+colofit[, .(
+  total = .N,
+  missing = sum(is.na(crc_1y)),
+  nan = sum(is.nan(crc_1y)),
+  infinite = sum(is.infinite(crc_1y)),
+  zero = sum(crc_1y == 0, na.rm = TRUE),
+  one = sum(crc_1y == 1, na.rm = TRUE),
+  other = sum(!is.na(crc_1y) & !(crc_1y %in% c(0, 1)))
+)]
+
 #For COLOFIT
 cstat <- concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
                      data = colofit) 
@@ -102,7 +116,10 @@ calib.tte <- copy(cs_tab)
 
 
 ##Calibration intercept (slope fixed to 1)  -----
+cat("Fitting m1\n")
 m1 <- glm(crc_1y ~ offset(log(colofit_surv_predict)), family= "poisson", data = colofit)
+
+cat("Fitting m2\n")
 m2 <- glm(crc_1y ~ lp + offset(log(bz)), family= "poisson", data = colofit)
 
 calib.tte[, intercept := as.data.table(m1$coef)][
@@ -128,6 +145,7 @@ calib[, decile := cut(colofit_surv_predict,
                       breaks = quantile(colofit_surv_predict, probs = seq(0, 1, by = 0.1)),
                       include.lowest = TRUE)]
 
+cat("Fitting m3\n")
 m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poisson", data = calib)
 
 # # REVIEW THIS Calculate observed and expected per decile
@@ -191,8 +209,9 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #   theme_minimal()
 # 
 # ggsave(last_plot(), file = "plots/calibration_plot_poisson.tiff")
-######################### 22/12 #########################
-##Calibration by demographics ----
+
+
+#Calibration by demographics ----
 # demographics<-c("sex", "agecat", "year", "imd", "eth", "reg")
 # 
 # ## c-statistic
@@ -211,7 +230,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 # setnames(caltab, "get", "Demographic")
 # caltab[,
 #        se := sqrt(var)][,
-#                         cs.lci := c_stat - (se * 1.96)][, 
+#                         cs.lci := c_stat - (se * 1.96)][,
 #                                                         cs.uci := c_stat + (se * 1.96)
 #                         ]
 # caltab[, c("se", "var") := NULL]
@@ -235,9 +254,9 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #     int.uci := confint(m1[[1]])[2],  # upper CI
 #     keyby = get
 #   ]
-#   
+# 
 #   #slope
-#   slope <- colofit[, .(m2 = .(glm(crc_1y ~ lp + offset(log(bz)), 
+#   slope <- colofit[, .(m2 = .(glm(crc_1y ~ lp + offset(log(bz)),
 #                                   family = "poisson",
 #                                   data = .SD)
 #   )),
@@ -252,7 +271,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #     slo.uci := confint(m2[[1]])["lp", 2],  # upper CI
 #     keyby = get
 #   ]
-#   
+# 
 #   tab <- merge(int, slope)
 #   if (i == 1) {
 #     tabis <- copy(tab)
@@ -265,7 +284,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 # tabis[, c("m1", "m2") := NULL]
 # caltab <- merge(caltab, tabis)
 # 
-# #Observed/Expected 
+# #Observed/Expected
 # i <- 1
 # for (x in demographics){
 #   oe <- colofit[, {
@@ -317,7 +336,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 # setnames(caltab, "get", "Demographic")
 # caltab[,
 #        se := sqrt(var)][,
-#                         cs.lci := c_stat - (se * 1.96)][, 
+#                         cs.lci := c_stat - (se * 1.96)][,
 #                                                         cs.uci := c_stat + (se * 1.96)
 #                         ]
 # caltab[, c("se", "var") := NULL]
@@ -341,9 +360,9 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #     int.uci := confint(m1[[1]])[2],  # upper CI
 #     keyby = get
 #   ]
-#   
+# 
 #   #slope
-#   slope <- colofit[, .(m2 = .(glm(crc_1y ~ lp + offset(log(bz)), 
+#   slope <- colofit[, .(m2 = .(glm(crc_1y ~ lp + offset(log(bz)),
 #                                   family = "poisson",
 #                                   data = .SD)
 #   )),
@@ -358,7 +377,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #     slo.uci := confint(m2[[1]])["lp", 2],  # upper CI
 #     keyby = get
 #   ]
-#   
+# 
 #   tab <- merge(int, slope)
 #   if (i == 1) {
 #     tabis <- copy(tab)
@@ -371,7 +390,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 # tabis[, c("m1", "m2") := NULL]
 # caltab <- merge(caltab, tabis)
 # 
-# #Observed/Expected 
+# #Observed/Expected
 # i <- 1
 # for (x in imd){
 #   oe <- colofit[, {
@@ -413,8 +432,8 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 
 # ##Harrell's C Plot ----
 # demographics<-c("sex", "agecat", "year", "imd_cat", "eth", "reg")
-# 
-# 
+#
+#
 # n <- as.data.table(colofit[, .N])
 # n[, Demographic := "Overall"]
 # setnames(n, "V1", "N")
@@ -424,12 +443,12 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #   n <- rbind(n, n2, use.names = F)
 # }
 # n<-n[,2]
-# 
+#
 # caltab_n<-cbind(caltab, n)
-# 
+#
 # blank <- caltab_n[0][1]
 # blank[, Demographic := " "]
-# 
+#
 # caltabn <- rbind( #needs editing no of line
 #   caltab_n[1],
 #   blank,
@@ -447,7 +466,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 # caltabn[11, Demographic := "Year of FIT"]
 # caltabn[17, Demographic := "Index of Multiple Deprivation (IMD)"]
 # caltabn<-caltabn[1:22,] #add eth
-# 
+#
 # ggplot(caltabn, aes(
 #   x = cstat,
 #   y = factor(Demographic, levels = rev(unique(Demographic))))) +
@@ -474,7 +493,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #   height = 9,
 #   dpi = 300
 # )
-# 
+#
 # ## CITL Intercept Plot ----
 # ggplot(caltabn, aes(
 #   x = intercept,
@@ -502,7 +521,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #   height = 9,
 #   dpi = 300
 # )
-# 
+#
 # ## Calibration Slope Plot ----
 # ggplot(caltabn, aes(
 #   x = slope,
@@ -531,7 +550,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #   height = 9,
 #   dpi = 300
 # )
-# 
+#
 # ##Observed/Expected Slope Plot ----
 # ggplot(caltabn, aes(x = oe,
 #                     y = factor(Demographic, levels = rev(unique(Demographic))))) +
@@ -559,6 +578,6 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 #   height = 9,
 #   dpi = 300
 # )
-# 
+#
 # remove(blank, cal_table, calib, calib.tte, caltab, caltab_n, caltab1, caltabn, cs_tab, cstat,
 #        int, m1, m2, m3, n, n2, oe, pred, slope, tab, tabis, taboe, temp)
