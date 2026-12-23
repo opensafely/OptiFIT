@@ -170,7 +170,7 @@ actions:
         tab_female: output/cf1/cf1_table1_demographics_female.html
 
   colofit_2_discrimination_and_calibration:
-    run: r:v2 analysis/colofit_2_discrimination_and_calibration.R
+    run: r:v3 analysis/colofit_2_discrimination_and_calibration.R
     needs: [test_analysis_16_set_colofit_cohort]
     outputs:
       moderately_sensitive:
