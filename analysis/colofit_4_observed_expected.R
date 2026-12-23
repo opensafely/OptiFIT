@@ -91,20 +91,21 @@ sf <- survfit(
 )
 surv365 <- summary(sf, time = 365)
 obs <- 1 - surv365$surv
-se_obs <- surv365$std.err
+se <- surv365$std.err
 
 # Overall expected CRC risk
 exp <- colofit[, mean(colofit_surv_predict)]
 
 # Overall observed-to-expected ratio
 oe <- obs / exp
-se_oe <- se_obs / exp
+se_oe <- se / exp
 
 # Overall O/E results
 overall_oe <- data.table(
   Demographic = "Overall",
   Category = "Overall",
   obs = obs,
+  se = se,
   exp = exp,
   oe = oe,
   se_oe = se_oe,
