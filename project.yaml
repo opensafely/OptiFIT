@@ -187,6 +187,14 @@ actions:
       moderately_sensitive:
         cali_tab: output/cf3/cf3_calibration.html
 
+  colofit_4_observed_expected:
+    run: r:v3 analysis/colofit_4_observed_expected.R
+    needs: [test_analysis_16_set_colofit_cohort]
+    outputs:
+      highly_sensitive:
+        oe: output/cf4/cf4_obs_exp.rds
+      moderately_sensitive:
+        oe_tab: output/cf4/cf4_obs_exp.html
 
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz

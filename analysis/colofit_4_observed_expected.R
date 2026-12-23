@@ -148,7 +148,7 @@ oe_table <- rbind(
   fill = TRUE
 )
 
-saveRDS(oe_table, "output/cf2/cf2_observed_expected.rds")
+saveRDS(oe_table, "output/cf4/cf4_obs_exp.rds")
 print(
   xtable(oe_table),
   type = "html",
