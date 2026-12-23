@@ -18,16 +18,15 @@ colofit[, crc1y := as.integer(
 fit[, .(fit = .N), keyby=crc1y]
 colofit[, .(colofit = .N), keyby=crc1y]
 
-colofit[, regend2 := as.IDate(regend)]
-colofit[is.na(regend2), regend2 := as.IDate(
+colofit[, fit1y := as.IDate(
   as.Date(fitdate) + 365.25
 )]
 
 colofit[, fu_date := pmin(
   ddate,
   crc_date,
-  regend2,
-  as.IDate(as.Date(fitdate) + 365.25),
+  regend,
+  fit1y,
   na.rm = TRUE
 )]
 
