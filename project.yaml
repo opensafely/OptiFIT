@@ -159,6 +159,18 @@ actions:
         dataset: output/colofit.rds
         dataset_filtered: output/colofit_filtered.rds
       moderately_sensitive: {}    
+  
+  colofit_1_demographics_table:
+    run: r:v2 analysis/colofit_1_demographics_table.R
+    needs: [test_analysis_16_set_colofit_cohort]
+    outputs:
+      moderately_sensitive:
+        tab: output/cf1/cf1_table1_demographics.html
+        tab_male: output/cf1/cf1_table1_demographics_male.html
+        tab_female: output/cf1/cf1_table1_demographics_female.html
+
+
+
 
 
   generate_dataset_value_null:
