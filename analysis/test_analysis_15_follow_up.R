@@ -110,7 +110,8 @@ fit[is.na(fu_days), .(
   missing_fu_date = sum(is.na(fu_date)),
   missing_ddate = sum(is.na(ddate)),
   missing_crc_date = sum(is.na(crc_date)),
-  missing_regend2 = sum(is.na(regend2))
+  missing_regend = sum(is.na(regend)),
+  missing_fit1y = sum(is.na(fit1y))
 )]
 
 fit[, .(
@@ -125,28 +126,19 @@ fit[fu_days > 366, .(
   fitdate,
   ddate,
   crc_date,
-  regend2,
+  regend,
   fu_date,
   fu_days,
+  fit1y,
   max_allowed = as.IDate(
     as.Date(fitdate) + lubridate::years(1)
   )
 )][order(-fu_days)]
 
 sapply(
-  fit[, .(fitdate, ddate, crc_date, regend2, fu_date)],
+  fit[, .(fitdate, ddate, crc_date, regend, fit1y, fu_date)],
   class
 )
-
-fit[, cap_date := as.IDate(
-  as.Date(fitdate) + lubridate::years(1)
-)]
-
-fit[, .(
-  total = .N,
-  exceeding_cap = sum(fu_date > cap_date, na.rm = TRUE),
-  max_followup = max(fu_days, na.rm = TRUE)
-)]
 
 saveRDS(fit, "output/managed_data_6_follow_up.rds")
 #fit <- readRDS("output/managed_data_6_follow_up.rds")
