@@ -25,6 +25,12 @@ fit[hb > 250 | hb < 30, `:=`(
   hbdate = as.Date(NA)
 )]
 
+#plt
+fit[plt == 0, `:=`(
+  plt = NA_real_,
+  pltdate = as.Date(NA)
+)]
+
 #mcv
 fit[mcv > 150 | mcv < 20, `:=`(
   mcv = NA_real_,
