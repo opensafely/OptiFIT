@@ -10,6 +10,7 @@ fit <- readRDS("output/managed_data_6_follow_up.rds")
 # Manage CF dataset ----
 colofit <- copy(fit)
 colofit[, sex := fifelse(sex == "male", 1L, 2L)]
+colofit[adjvalue < 4, adjvalue := 4]
 colofit[, crc1y := as.integer(
   !is.na(crc_date) &
     crc_date >= fitdate &
