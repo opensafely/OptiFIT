@@ -161,7 +161,7 @@ actions:
       moderately_sensitive: {}    
   
   colofit_1_demographics_table:
-    run: r:v2 analysis/colofit_1_demographics_table.R
+    run: r:v3 analysis/colofit_1_demographics_table.R
     needs: [test_analysis_16_set_colofit_cohort]
     outputs:
       moderately_sensitive:
