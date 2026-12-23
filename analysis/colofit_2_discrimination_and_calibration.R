@@ -209,9 +209,12 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 
 
 #Calibration by demographics ----
+cat("Group demographics\n")
 demographics<-c("sex", "agecat", "year", "imd", "eth", "reg")
 
+
 ## c-statistic
+cat("c-stats\n")
 i <- 1
 for (x in demographics){
   cstat <- colofit[, .(c_stat = concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict))$concordance), keyby = get(x)]
@@ -233,7 +236,8 @@ caltab[,
 caltab[, c("se", "var") := NULL]
 
 
-##
+## intercept
+cat("intercept\n")
 i <- 1
 for (x in demographics){
   int <- colofit[, .(m1 = .(glm(crc_1y ~ offset(log(colofit_surv_predict)),
@@ -252,7 +256,7 @@ for (x in demographics){
     keyby = get
   ]
 
-  #slope
+## slope
   slope <- colofit[, .(m2 = .(glm(crc_1y ~ lp + offset(log(bz)),
                                   family = "poisson",
                                   data = .SD)
@@ -281,151 +285,152 @@ setnames(tabis, "get", "Demographic")
 tabis[, c("m1", "m2") := NULL]
 caltab <- merge(caltab, tabis)
 
-#Observed/Expected
-i <- 1
-for (x in demographics){
-  oe <- colofit[, {
-    sf <- survfit(Surv(time = fu_days, event = crc_1y) ~ 1, data = .SD, id = id)
-    .(obs = 1 - summary(sf, time = 365)$surv,
-      se  = summary(sf, time = 365)$std.err,
-      exp = mean(colofit_surv_predict))
-  },
-  keyby = get(x)
-  ]
-  oe[, oe := obs/exp]
-  oe[, se_oe := se/exp]
-  oe[, oe.lci := oe - (1.96*se_oe)]
-  oe[, oe.uci := oe + (1.96*se_oe)]
-  #table building
-  if (i == 1) {
-    taboe <- copy(oe)
-  } else {
-    taboe <- rbind(taboe, oe)
-  }
-  i <- i + 1
-}
-setnames(taboe, "get", "Demographic")
-caltab <- merge(caltab, taboe) #keep taboe if need obs or expected again
-caltab[, c("obs", "se", "exp", "se_oe") := NULL]
-calib.tte[, exp.int:=exp(intercept)]
-caltab[, exp.int := exp(intercept)] #can approximate CIs by exp the int.lci and int.uci later if required
-setnames(caltab, "c_stat", "cstat")
-caltab1 <- rbind(calib.tte, caltab)
-
-
-## Calibration by IMD ----
-imd<-c("imd")
-
-
-## c-statistic
-i <- 1
-for (x in imd){
-  cstat <- colofit[, .(c_stat = concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict))$concordance), keyby = get(x)]
-  var <- colofit[, .(var = concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict))$var), keyby = get(x)]
-  cs_tab <- merge(cstat, var)
-  if (i == 1) {
-    caltab <- copy(cs_tab)
-  } else {
-    caltab <- rbind(caltab, cs_tab, use.names = F)
-  }
-  i <- i + 1
-}
-setnames(caltab, "get", "Demographic")
-caltab[,
-       se := sqrt(var)][,
-                        cs.lci := c_stat - (se * 1.96)][,
-                                                        cs.uci := c_stat + (se * 1.96)
-                        ]
-caltab[, c("se", "var") := NULL]
-
-
-##
-i <- 1
-for (x in imd){
-  int <- colofit[, .(m1 = .(glm(crc_1y ~ offset(log(colofit_surv_predict)),
-                                family = "poisson",
-                                data = .SD)
-  )),
-  keyby = get(x)]
-  int[,
-      intercept := coef(m1[[1]])[1],
-      keyby = get
-  ][,
-    int.lci := confint(m1[[1]])[1],  # lower CI
-    keyby = get
-  ][,
-    int.uci := confint(m1[[1]])[2],  # upper CI
-    keyby = get
-  ]
-
-  #slope
-  slope <- colofit[, .(m2 = .(glm(crc_1y ~ lp + offset(log(bz)),
-                                  family = "poisson",
-                                  data = .SD)
-  )),
-  keyby = get(x)]
-  slope[,
-        slope := coef(m2[[1]])["lp"],     #lp/slope coef
-        keyby = get
-  ][,
-    slo.lci := confint(m2[[1]])["lp", 1],  # lower CI
-    keyby = get
-  ][,
-    slo.uci := confint(m2[[1]])["lp", 2],  # upper CI
-    keyby = get
-  ]
-
-  tab <- merge(int, slope)
-  if (i == 1) {
-    tabis <- copy(tab)
-  } else {
-    tabis <- rbind(tabis, tab, use.names = F)
-  }
-  i <- i + 1
-}
-setnames(tabis, "get", "Demographic")
-tabis[, c("m1", "m2") := NULL]
-caltab <- merge(caltab, tabis)
-
-#Observed/Expected
-i <- 1
-for (x in imd){
-  oe <- colofit[, {
-    sf <- survfit(Surv(time = fu_days, event = crc_1y) ~ 1, data = .SD, id = id)
-    .(obs = 1 - summary(sf, time = 365)$surv,
-      se  = summary(sf, time = 365)$std.err,
-      exp = mean(colofit_surv_predict))
-  },
-  keyby = get(x)
-  ]
-  oe[, oe := obs/exp]
-  oe[, se_oe := se/exp]
-  oe[, oe.lci := oe - (1.96*se_oe)]
-  oe[, oe.uci := oe + (1.96*se_oe)]
-  #table building
-  if (i == 1) {
-    taboe <- copy(oe)
-  } else {
-    taboe <- rbind(taboe, oe)
-  }
-  i <- i + 1
-}
-setnames(taboe, "get", "Demographic")
-caltab <- merge(caltab, taboe) #keep taboe if need obs or expected again
-caltab[, c("obs", "se", "exp", "se_oe") := NULL]
-calib.tte[, exp.int:=exp(intercept)]
-caltab[, exp.int := exp(intercept)] #can approximate CIs by exp the int.lci and int.uci later if required
-setnames(caltab, "c_stat", "cstat")
-caltab <- rbind(caltab1, caltab)
-caltab[2, 1:="Male"]
-caltab[3, 1:="Female"]
-
-
-#save discrimination and calibration table
-print(xtable(caltab, digits = 4),
-      type = "html",
-      file = ("output/cf2/cf2_colofit_calib_demographics.html"),
-      include.rownames = F)
+# #Observed/Expected
+# cat("obs/exp\n")
+# i <- 1
+# for (x in demographics){
+#   oe <- colofit[, {
+#     sf <- survfit(Surv(time = fu_days, event = crc_1y) ~ 1, data = .SD, id = id)
+#     .(obs = 1 - summary(sf, time = 365)$surv,
+#       se  = summary(sf, time = 365)$std.err,
+#       exp = mean(colofit_surv_predict))
+#   },
+#   keyby = get(x)
+#   ]
+#   oe[, oe := obs/exp]
+#   oe[, se_oe := se/exp]
+#   oe[, oe.lci := oe - (1.96*se_oe)]
+#   oe[, oe.uci := oe + (1.96*se_oe)]
+#   #table building
+#   if (i == 1) {
+#     taboe <- copy(oe)
+#   } else {
+#     taboe <- rbind(taboe, oe)
+#   }
+#   i <- i + 1
+# }
+# setnames(taboe, "get", "Demographic")
+# caltab <- merge(caltab, taboe) #keep taboe if need obs or expected again
+# caltab[, c("obs", "se", "exp", "se_oe") := NULL]
+# calib.tte[, exp.int:=exp(intercept)]
+# caltab[, exp.int := exp(intercept)] #can approximate CIs by exp the int.lci and int.uci later if required
+# setnames(caltab, "c_stat", "cstat")
+# caltab1 <- rbind(calib.tte, caltab)
+# 
+# 
+# ## Calibration by IMD ----
+# imd<-c("imd")
+# 
+# 
+# ## c-statistic
+# i <- 1
+# for (x in imd){
+#   cstat <- colofit[, .(c_stat = concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict))$concordance), keyby = get(x)]
+#   var <- colofit[, .(var = concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict))$var), keyby = get(x)]
+#   cs_tab <- merge(cstat, var)
+#   if (i == 1) {
+#     caltab <- copy(cs_tab)
+#   } else {
+#     caltab <- rbind(caltab, cs_tab, use.names = F)
+#   }
+#   i <- i + 1
+# }
+# setnames(caltab, "get", "Demographic")
+# caltab[,
+#        se := sqrt(var)][,
+#                         cs.lci := c_stat - (se * 1.96)][,
+#                                                         cs.uci := c_stat + (se * 1.96)
+#                         ]
+# caltab[, c("se", "var") := NULL]
+# 
+# 
+# ##
+# i <- 1
+# for (x in imd){
+#   int <- colofit[, .(m1 = .(glm(crc_1y ~ offset(log(colofit_surv_predict)),
+#                                 family = "poisson",
+#                                 data = .SD)
+#   )),
+#   keyby = get(x)]
+#   int[,
+#       intercept := coef(m1[[1]])[1],
+#       keyby = get
+#   ][,
+#     int.lci := confint(m1[[1]])[1],  # lower CI
+#     keyby = get
+#   ][,
+#     int.uci := confint(m1[[1]])[2],  # upper CI
+#     keyby = get
+#   ]
+# 
+#   #slope
+#   slope <- colofit[, .(m2 = .(glm(crc_1y ~ lp + offset(log(bz)),
+#                                   family = "poisson",
+#                                   data = .SD)
+#   )),
+#   keyby = get(x)]
+#   slope[,
+#         slope := coef(m2[[1]])["lp"],     #lp/slope coef
+#         keyby = get
+#   ][,
+#     slo.lci := confint(m2[[1]])["lp", 1],  # lower CI
+#     keyby = get
+#   ][,
+#     slo.uci := confint(m2[[1]])["lp", 2],  # upper CI
+#     keyby = get
+#   ]
+# 
+#   tab <- merge(int, slope)
+#   if (i == 1) {
+#     tabis <- copy(tab)
+#   } else {
+#     tabis <- rbind(tabis, tab, use.names = F)
+#   }
+#   i <- i + 1
+# }
+# setnames(tabis, "get", "Demographic")
+# tabis[, c("m1", "m2") := NULL]
+# caltab <- merge(caltab, tabis)
+# 
+# #Observed/Expected
+# i <- 1
+# for (x in imd){
+#   oe <- colofit[, {
+#     sf <- survfit(Surv(time = fu_days, event = crc_1y) ~ 1, data = .SD, id = id)
+#     .(obs = 1 - summary(sf, time = 365)$surv,
+#       se  = summary(sf, time = 365)$std.err,
+#       exp = mean(colofit_surv_predict))
+#   },
+#   keyby = get(x)
+#   ]
+#   oe[, oe := obs/exp]
+#   oe[, se_oe := se/exp]
+#   oe[, oe.lci := oe - (1.96*se_oe)]
+#   oe[, oe.uci := oe + (1.96*se_oe)]
+#   #table building
+#   if (i == 1) {
+#     taboe <- copy(oe)
+#   } else {
+#     taboe <- rbind(taboe, oe)
+#   }
+#   i <- i + 1
+# }
+# setnames(taboe, "get", "Demographic")
+# caltab <- merge(caltab, taboe) #keep taboe if need obs or expected again
+# caltab[, c("obs", "se", "exp", "se_oe") := NULL]
+# calib.tte[, exp.int:=exp(intercept)]
+# caltab[, exp.int := exp(intercept)] #can approximate CIs by exp the int.lci and int.uci later if required
+# setnames(caltab, "c_stat", "cstat")
+# caltab <- rbind(caltab1, caltab)
+# caltab[2, 1:="Male"]
+# caltab[3, 1:="Female"]
+# 
+# 
+# #save discrimination and calibration table
+# print(xtable(caltab, digits = 4),
+#       type = "html",
+#       file = ("output/cf2/cf2_colofit_calib_demographics.html"),
+#       include.rownames = F)
 
 # ##Harrell's C Plot ----
 # demographics<-c("sex", "agecat", "year", "imd_cat", "eth", "reg")
