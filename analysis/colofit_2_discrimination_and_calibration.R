@@ -106,6 +106,13 @@ colofit<-as.data.table(colofit)
 ##C-Statistic ----
 bz <- 0.6592014 #and store baseline hazards (was negative in model)
 colofit[, bz := 0.6592014] #for validation modelling need to remove the minus from aseline hazards
+colofit[,a := 1.6685765*(age/100)^3 -13.9435406*(age/100)^3 * log(age/100)]
+colofit[,f := -1.9965475*(fit_value/100)^(-0.5) - 0.2657153*(fit_value/100)^(-0.5)*log(fit_value/100)]
+colofit[,p :=  0.9208493 *log(plt/100)]
+colofit[,m := -3.9007829 * (mcv/100)]
+colofit[,s := 0.4543275 *(sex == 1)]
+colofit[,lp := a+f+p+m+s]
+colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
 
 #For COLOFIT
 cstat <- concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
@@ -215,7 +222,7 @@ m3 <- glm(crc_1y ~ -1+ decile + offset(log(colofit_surv_predict)), family = "poi
 # ggsave(last_plot(), file = "plots/calibration_plot_poisson.tiff")
 ######################### 22/12 #########################
 ##Calibration by demographics ----
-demographics<-c("sex", "agecat", "year") #add eth imd
+demographics<-c("sex", "agecat", "year", "imd", "eth", "reg")
 
 ## c-statistic
 i <- 1
@@ -432,11 +439,11 @@ caltab[3, 1:="Female"]
 #save discrimination and calibration table
 print(xtable(caltab, digits = 4),
       type = "html",
-      file = ("tables/colofit_calib_demographics.html"),
+      file = ("output/cf2/cf2_colofit_calib_demographics.html"),
       include.rownames = F)
 
 ##Harrell's C Plot ----
-demographics<-c("sex", "agecat", "year", "imd_cat") #add eth
+demographics<-c("sex", "agecat", "year", "imd_cat", "eth", "reg")
 
 
 n <- as.data.table(colofit[, .N])
@@ -491,8 +498,13 @@ ggplot(caltabn, aes(
     axis.text.x = element_text(size = 8),
     axis.title.x = element_text(size = 8)
   )
-
-ggsave(last_plot(), file = "plots/c_statistic_by_demographics.tiff")
+ggsave(
+  filename = "output/cf2/cf2_c_statistic_by_demographics.tiff",
+  plot = cstats,
+  width = 7,
+  height = 9,
+  dpi = 300
+)
 
 ## CITL Intercept Plot ----
 ggplot(caltabn, aes(
@@ -514,8 +526,13 @@ ggplot(caltabn, aes(
     axis.text.x = element_text(size = 8),
     axis.title.x = element_text(size = 8)
   )
-
-ggsave(last_plot(), file = "plots/CITL_Intercept_by_demographics.tiff")
+ggsave(
+  filename = "output/cf2/cf2_CITL_intercept_by_demographics.tiff",
+  plot = intercept,
+  width = 7,
+  height = 9,
+  dpi = 300
+)
 
 ## Calibration Slope Plot ----
 ggplot(caltabn, aes(
@@ -538,8 +555,13 @@ ggplot(caltabn, aes(
     axis.text.x = element_text(size = 8),
     axis.title.x = element_text(size = 8)
   )
-
-ggsave(last_plot(), file = "plots/Calibration_Slope_by_demographics.tiff")
+ggsave(
+  filename = "output/cf2/cf2_calibration_slope_by_demographics.tiff",
+  plot = calslope,
+  width = 7,
+  height = 9,
+  dpi = 300
+)
 
 ##Observed/Expected Slope Plot ----
 ggplot(caltabn, aes(x = oe,
@@ -561,8 +583,13 @@ ggplot(caltabn, aes(x = oe,
     axis.text.x = element_text(size = 8),
     axis.title.x = element_text(size = 8)
   )
-
-ggsave(last_plot(), file = "plots/Obesrved_Expected_by_demographics.tiff")
+ggsave(
+  filename = "output/cf2/cf2_obesrved_expected_by_demographics.tiff",
+  plot = obsexp,
+  width = 7,
+  height = 9,
+  dpi = 300
+)
 
 remove(blank, cal_table, calib, calib.tte, caltab, caltab_n, caltab1, caltabn, cs_tab, cstat,
        int, m1, m2, m3, n, n2, oe, pred, slope, tab, tabis, taboe, temp)
