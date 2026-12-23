@@ -99,6 +99,17 @@ colofit[, .(
   other = sum(!is.na(crc_1y) & !(crc_1y %in% c(0, 1)))
 )]
 
+colofit[, .(
+  total = .N,
+  missing = sum(is.na(colofit_surv_predict)),
+  zero = sum(colofit_surv_predict == 0, na.rm = TRUE),
+  negative = sum(colofit_surv_predict < 0, na.rm = TRUE),
+  above_one = sum(colofit_surv_predict > 1, na.rm = TRUE),
+  infinite = sum(is.infinite(colofit_surv_predict)),
+  minimum = min(colofit_surv_predict, na.rm = TRUE),
+  maximum = max(colofit_surv_predict, na.rm = TRUE)
+)]
+
 #For COLOFIT
 cstat <- concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
                      data = colofit) 
