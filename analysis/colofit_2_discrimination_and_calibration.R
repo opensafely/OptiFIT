@@ -125,6 +125,39 @@ colofit[, .(
   missing_lp = sum(is.na(lp))
 )]
 
+colofit[, .(
+  zero_plt = sum(plt == 0),
+  zero_fit = sum(fit_value == 0),
+  zero_both = sum(fit_value == 0 & plt == 0)
+)]
+
+colofit[, .(
+  missing_a = sum(is.na(a)),
+  missing_f = sum(is.na(f)),
+  missing_p = sum(is.na(p)),
+  missing_m = sum(is.na(m)),
+  missing_s = sum(is.na(s)),
+  missing_lp = sum(is.na(lp)),
+  nan_lp = sum(is.nan(lp)),
+  infinite_lp = sum(is.infinite(lp))
+)]
+
+colofit[colofit_surv_predict == 0, .(
+  n = .N,
+  age_min = min(age, na.rm = TRUE),
+  age_max = max(age, na.rm = TRUE),
+  fit_min = min(fit_value, na.rm = TRUE),
+  fit_max = max(fit_value, na.rm = TRUE),
+  plt_min = min(plt, na.rm = TRUE),
+  plt_max = max(plt, na.rm = TRUE),
+  lp_min = min(lp, na.rm = TRUE),
+  lp_max = max(lp, na.rm = TRUE),
+  lp_median = median(lp, na.rm = TRUE)
+)]
+
+colofit[colofit_surv_predict == 0,
+        .(age, fit_value, plt, mcv, sex, a, f, p, m, s, lp)][1:20]
+
 #For COLOFIT
 cstat <- concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
                      data = colofit) 
