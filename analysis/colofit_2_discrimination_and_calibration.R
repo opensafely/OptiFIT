@@ -110,6 +110,21 @@ colofit[, .(
   maximum = max(colofit_surv_predict, na.rm = TRUE)
 )]
 
+colofit[, .(
+  missing_log = sum(is.na(log(colofit_surv_predict))),
+  nan_log = sum(is.nan(log(colofit_surv_predict))),
+  infinite_log = sum(is.infinite(log(colofit_surv_predict)))
+)]
+
+colofit[, .(
+  missing_age = sum(is.na(age)),
+  missing_fit = sum(is.na(fit_value)),
+  missing_plt = sum(is.na(plt)),
+  missing_mcv = sum(is.na(mcv)),
+  missing_sex = sum(is.na(sex)),
+  missing_lp = sum(is.na(lp))
+)]
+
 #For COLOFIT
 cstat <- concordance(Surv(fu_days, crc_1y) ~ I(-colofit_surv_predict),
                      data = colofit) 
