@@ -87,6 +87,28 @@ fit[, fit1y := as.IDate(
 
 fit[is.na(fitdate), .N]
 fit[is.na(fit1y), .N]
+fit[, fit1yb := fitdate + 365.25]
+fit[is.na(fit1yb), .N]
+
+fit[is.na(fit1y), .(
+  fitdate,
+  fitdate_numeric = as.numeric(fitdate),
+  fitdate_converted = as.Date(fitdate),
+  fit1y_calculated = as.Date(fitdate) + lubridate::years(1)
+)][1:20]
+
+fit[, .(
+  earliest_fitdate = min(fitdate, na.rm = TRUE),
+  latest_fitdate = max(fitdate, na.rm = TRUE),
+  total = .N
+)]
+fit[, date_check := as.Date(fitdate)]
+
+fit[, .(
+  missing_original = sum(is.na(fitdate)),
+  missing_converted = sum(is.na(date_check))
+)]
+fit[is.na(fit1y), .N, by = year(fitdate)][order(year)]
 
 fit[, fu_date := pmin(
   ddate,
