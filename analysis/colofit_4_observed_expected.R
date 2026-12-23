@@ -117,6 +117,37 @@ demographics <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 oe_list <- list()
 
 for (x in demographics) {
+  
+  cat("\nChecking:", x, "\n")
+  
+  colofit[, {
+    
+    sf <- survfit(
+      Surv(time = fu_days, event = crc_1y) ~ 1,
+      data = .SD,
+      id = id
+    )
+    
+    surv365 <- summary(sf, time = 365.25)
+    
+    if (is.null(surv365$std.err) || length(surv365$std.err) == 0) {
+      
+      cat(
+        "PROBLEM:",
+        x, "=",
+        as.character(.BY$Category),
+        "| N =", .N,
+        "| CRC =", sum(crc_1y == 1, na.rm = TRUE),
+        "\n"
+      )
+    }
+    
+    NULL
+    
+  }, by = .(Category = get(x))]
+}
+
+for (x in demographics) {
   cat("Calculating O/E:", x, "\n")
   result <- colofit[, {
     sf <- survfit(
