@@ -9,7 +9,9 @@ fit <- readRDS("output/managed_data_6_follow_up.rds")
 
 # Manage CF dataset ----
 colofit <- copy(fit)
-colofit[, sex := fifelse(sex == "male", 1L, 2L)]
+colofit[, fityear := factor(fityear, levels = 2019:2024)]
+colofit[, sex := factor(sex, levels = c("female", "male"))]
+#colofit[, sex := fifelse(sex == "male", 1L, 2L)]
 colofit[adjvalue < 4, adjvalue := 4]
 colofit[, crc1y := as.integer(
   !is.na(crc_date) &
@@ -44,13 +46,13 @@ colofit[, .(
   sd = sd(fu_days, na.rm = TRUE)
 )]
 
-colofit[, imd := as.integer(factor(
-  imd5,
-  levels = c(
-    "1 (most deprived)", "2", "3", "4",
-    "5 (least deprived)", "unknown"
-  )
-))]
+# colofit[, imd := as.integer(factor(
+#   imd5,
+#   levels = c(
+#     "1 (most deprived)", "2", "3", "4",
+#     "5 (least deprived)", "unknown"
+#   )
+# ))]
 # 1	White
 # 2	Mixed
 # 3	Asian
@@ -58,8 +60,8 @@ colofit[, imd := as.integer(factor(
 # 5	Others
 # 6	Unavailable
 
-colofit[, eth := as.integer(eth_grp)]
-colofit[, .N, by = .(eth, eth_grp)][order(eth)]
+# colofit[, eth := as.integer(eth_grp)]
+# colofit[, .N, by = .(eth, eth_grp)][order(eth)]
 # 1 = White
 # 2 = Mixed
 # 3 = Asian
@@ -67,12 +69,12 @@ colofit[, .N, by = .(eth, eth_grp)][order(eth)]
 # 5 = Others
 # 6 = Unavailable
 
-colofit[, reg := as.integer(region)]
-colofit[, reg := match(
-  as.character(region),
-  c("East", "East Midlands", "London", "North West",
-    "South East", "South West", "Yorkshire and The Humber")
-)]
+# colofit[, reg := as.integer(region)]
+# colofit[, reg := match(
+#   as.character(region),
+#   c("East", "East Midlands", "London", "North West",
+#     "South East", "South West", "Yorkshire and The Humber")
+# )]
 # 1	East
 # 2	East Midlands
 # 3	London
@@ -82,8 +84,8 @@ colofit[, reg := match(
 # 7	Yorkshire and The Humber
 
 # Remember to use ADJVALUE****
-setnames(colofit, c("fitage", "adjvalue", "age_cat", "crc1y", "patient_id", "fityear"),
-         c("age", "fit_value", "agecat", "crc_1y", "id", "year"))
+setnames(colofit, c("fitage", "adjvalue", "age_cat", "crc1y", "patient_id", "fityear", "imd5", "eth_grp", "region"),
+         c("age", "fit_value", "agecat", "crc_1y", "id", "year", "imd", "eth", "reg"))
 colofit[, .(
   N = .N,
   pct = round(.N / nrow(colofit) * 100, 1)
