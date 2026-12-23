@@ -81,16 +81,13 @@ fit[!is.na(latest_registration_end) & latest_registration_end < fitdate, .N]
 
 # Set start and end ----
 setnames(fit, c("earliest_registration_start", "latest_registration_end"), c("regstart", "regend"))
-fit[, regend2 := regend]
-fit[, regend2 := as.IDate(rep(NA_character_, .N))]
-fit[is.na(regend2), regend2 := as.IDate(
-  as.Date(fitdate) + lubridate::years(1)
-)]
+fit[, fit1y := as.IDate(as.Date(fitdate) + lubridate::years(1))]
+
 fit[, fu_date := pmin(
   ddate,
   crc_date,
-  regend2,
-  as.IDate(as.Date(fitdate) + lubridate::years(1)),
+  regend,
+  fit1y,
   na.rm = TRUE
 )]
 fit[, fu_days := as.integer(fu_date - fitdate)]

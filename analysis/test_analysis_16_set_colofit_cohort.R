@@ -22,6 +22,7 @@ colofit[, regend2 := as.IDate(regend)]
 colofit[is.na(regend2), regend2 := as.IDate(
   as.Date(fitdate) + 365.25
 )]
+
 colofit[, fu_date := pmin(
   ddate,
   crc_date,
