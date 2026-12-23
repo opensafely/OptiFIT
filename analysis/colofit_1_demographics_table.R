@@ -536,7 +536,7 @@ caltab[3, 1:="Female"]
 #save discrimination and calibration table
 print(xtable(caltab, digits = 4),
       type = "html",
-      file = ("output/cf2/cf2_colofit_calib_demographics.html"),
+      file = ("output/cf1/cf1_colofit_calib_demographics.html"),
       include.rownames = F)
 
 ##Harrell's C Plot ----
@@ -596,7 +596,7 @@ ggplot(caltabn, aes(
     axis.title.x = element_text(size = 8)
   )
 ggsave(
-  filename = "output/cf2/cf2_c_statistic_by_demographics.tiff",
+  filename = "output/cf1/cf1_c_statistic_by_demographics.tiff",
   plot = cstats,
   width = 7,
   height = 9,
@@ -624,7 +624,7 @@ ggplot(caltabn, aes(
     axis.title.x = element_text(size = 8)
   )
 ggsave(
-  filename = "output/cf2/cf2_CITL_intercept_by_demographics.tiff",
+  filename = "output/cf1/cf1_CITL_intercept_by_demographics.tiff",
   plot = intercept,
   width = 7,
   height = 9,
@@ -653,7 +653,7 @@ ggplot(caltabn, aes(
     axis.title.x = element_text(size = 8)
   )
 ggsave(
-  filename = "output/cf2/cf2_calibration_slope_by_demographics.tiff",
+  filename = "output/cf1/cf1_calibration_slope_by_demographics.tiff",
   plot = calslope,
   width = 7,
   height = 9,
@@ -681,7 +681,7 @@ ggplot(caltabn, aes(x = oe,
     axis.title.x = element_text(size = 8)
   )
 ggsave(
-  filename = "output/cf2/cf2_obesrved_expected_by_demographics.tiff",
+  filename = "output/cf1/cf1_obesrved_expected_by_demographics.tiff",
   plot = obsexp,
   width = 7,
   height = 9,
