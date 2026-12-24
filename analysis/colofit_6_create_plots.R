@@ -3,8 +3,8 @@
 library(data.table)
 library(ggplot2)
 
-caltab <- readRDS(
-  "output/cf2/cf2_calibration_demographics.rds"
+combined <- readRDS(
+  "output/cf5/cf5_combined_table.rds"
 )
 
 # C-statistic plot

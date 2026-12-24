@@ -205,6 +205,15 @@ actions:
       moderately_sensitive:
         combined_tab: output/cf5/cf5_combined_table.html
 
+
+  colofit_7_calibration_curves:
+    run: r:v3 analysis/colofit_7_calibration_curves.R
+    needs: [test_analysis_16_set_colofit_cohort]
+    outputs:
+      moderately_sensitive:
+        calicurve: output/cf7/cf7_calibration_plot_cc_predbins_freq.png
+        calicurve2: output/cf7/cf7_calib_curve_cc_predbins_0.1risk_zoomed.png
+
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
     outputs:
