@@ -2,6 +2,7 @@
 
 library(data.table)
 library(ggplot2)
+dir.create("output/cf6", recursive = TRUE, showWarnings = FALSE)
 
 combined <- readRDS(
   "output/cf5/cf5_combined_table.rds"
