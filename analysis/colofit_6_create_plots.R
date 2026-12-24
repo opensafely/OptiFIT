@@ -356,21 +356,34 @@ plot_ranges <- rbindlist(list(
 ), fill = TRUE)
 print(plot_ranges)
 
-## Check missing and non-finite values ----
-plot_data[, .(
-  cstat_missing = sum(is.na(cstat)),
-  cstat_CI_missing = sum(is.na(cs.lci) | is.na(cs.uci)),
-  cstat_CI_nonfinite = sum(!is.finite(cs.lci) | !is.finite(cs.uci)),
-  
-  intercept_missing = sum(is.na(intercept)),
-  intercept_CI_missing = sum(is.na(int.lci) | is.na(int.uci)),
-  intercept_CI_nonfinite = sum(!is.finite(int.lci) | !is.finite(int.uci)),
-  
-  slope_missing = sum(is.na(slope)),
-  slope_CI_missing = sum(is.na(slo.lci) | is.na(slo.uci)),
-  slope_CI_nonfinite = sum(!is.finite(slo.lci) | !is.finite(slo.uci)),
-  
-  oe_missing = sum(is.na(oe)),
-  oe_CI_missing = sum(is.na(oe.lci) | is.na(oe.uci)),
-  oe_CI_nonfinite = sum(!is.finite(oe.lci) | !is.finite(oe.uci))
-)]
+# Harrell's C: 10 widest CIs
+plot_data[
+  !is.na(cs.lci) & !is.na(cs.uci),
+  .(Demographic, Category, N, Estimate = cstat,
+    Lower_CI = cs.lci, Upper_CI = cs.uci,
+    CI_width = cs.uci - cs.lci)
+][order(-CI_width)][1:10]
+
+# Calibration slope: 10 widest CIs
+plot_data[
+  !is.na(slo.lci) & !is.na(slo.uci),
+  .(Demographic, Category, N, Estimate = slope,
+    Lower_CI = slo.lci, Upper_CI = slo.uci,
+    CI_width = slo.uci - slo.lci)
+][order(-CI_width)][1:10]
+
+# CITL intercept: 10 widest CIs
+plot_data[
+  !is.na(int.lci) & !is.na(int.uci),
+  .(Demographic, Category, N, Estimate = intercept,
+    Lower_CI = int.lci, Upper_CI = int.uci,
+    CI_width = int.uci - int.lci)
+][order(-CI_width)][1:10]
+
+# O/E ratio: 10 widest CIs
+plot_data[
+  !is.na(oe.lci) & !is.na(oe.uci),
+  .(Demographic, Category, N, Estimate = oe,
+    Lower_CI = oe.lci, Upper_CI = oe.uci,
+    CI_width = oe.uci - oe.lci)
+][order(-CI_width)][1:10]
