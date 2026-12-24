@@ -204,6 +204,17 @@ actions:
         combined: output/cf5/cf5_combined_table.rds
       moderately_sensitive:
         combined_tab: output/cf5/cf5_combined_table.html
+  
+  colofit_6_create_plots:
+    run: r:v3 analysis/colofit_6_create_plots.R
+    needs: [colofit_5_combined_table]
+    outputs:
+      moderately_sensitive:
+        p_cstat: output/cf6/cf6_c_statistic_by_demographics.png
+        p_intercept: output/cf6/cf6_citl_intercept_by_demographics.png
+        p_slope: output/cf6/cf6_calibration_slope_by_demographics.png
+        p_oe: output/cf6/cf6_observed_expected_by_demographics.png
+
 
 
   colofit_7_calibration_curves:

@@ -7,101 +7,369 @@ combined <- readRDS(
   "output/cf5/cf5_combined_table.rds"
 )
 
-# C-statistic plot
-p_cstat <- ggplot(
-  caltab,
-  aes(x = cstat, y = Category)
-) +
-  geom_point(na.rm = TRUE) +
-  geom_errorbar(
-    aes(xmin = cs.lci, xmax = cs.uci),
-    width = 0.1,
+# Create a copy so the combined table remains unchanged
+# Prepare plotting data ----
+plot_data <- copy(combined)
+
+# Add section headings
+plot_data[, Section := fcase(
+  Demographic == "Overall", "Overall",
+  Demographic == "fityear", "Year of FIT",
+  Demographic == "sex", "Sex",
+  Demographic == "agecat", "Age group (years)",
+  Demographic == "eth", "Ethnicity",
+  Demographic == "imd", "Index of Multiple Deprivation (IMD)",
+  Demographic == "reg", "Region",
+  default = as.character(Demographic)
+)]
+
+# Create display labels
+plot_data[, Label := fifelse(
+  Demographic == "Overall",
+  "Overall",
+  paste0("   ", Category)
+)]
+
+# Define demographic order
+demographic_order <- c(
+  "Overall", "fityear", "sex", "agecat",
+  "eth", "imd", "reg"
+)
+
+plot_data[, Demographic := factor(
+  Demographic,
+  levels = demographic_order
+)]
+
+setorder(plot_data, Demographic, Category)
+
+# Create section heading rows (excluding Overall)
+headings <- unique(
+  plot_data[Demographic != "Overall", .(Demographic, Section)]
+)
+
+# Add missing values to heading rows
+headings[, `:=`(
+  Category = NA_character_,
+  Label = Section,
+  N = NA_real_,
+  cstat = NA_real_,
+  cs.lci = NA_real_,
+  cs.uci = NA_real_,
+  intercept = NA_real_,
+  int.lci = NA_real_,
+  int.uci = NA_real_,
+  slope = NA_real_,
+  slo.lci = NA_real_,
+  slo.uci = NA_real_,
+  obs = NA_real_,
+  se = NA_real_,
+  exp = NA_real_,
+  exp.int = NA_real_,
+  oe = NA_real_,
+  oe.lci = NA_real_,
+  oe.uci = NA_real_
+)]
+
+# Combine headings and actual results
+plot_data <- rbindlist(
+  list(
+    headings,
+    plot_data[, .(
+      Demographic,
+      Category,
+      Label,
+      N,
+      cstat, cs.lci, cs.uci,
+      intercept, int.lci, int.uci,
+      slope, slo.lci, slo.uci,
+      obs, se, exp, exp.int,
+      oe, oe.lci, oe.uci
+    )]
+  ),
+  fill = TRUE
+)
+
+# Identify heading rows
+plot_data[, heading_order := fifelse(
+  is.na(Category), 0L, 1L
+)]
+
+# Sort headings before their categories
+setorder(plot_data, Demographic, heading_order, Category)
+
+# Reverse order for ggplot's vertical axis
+plot_data[, Label := factor(
+  Label,
+  levels = rev(unique(Label))
+)]
+
+
+# C-statistic plot ----
+p_cstat <- ggplot(plot_data, aes(x = cstat, y = Label)) +
+  geom_point(
+    aes(size = N),
+    shape = 16,
+    colour = "blue",
     na.rm = TRUE
   ) +
-  geom_vline(xintercept = 0.5, linetype = "dashed") +
-  facet_wrap(~Demographic, scales = "free_y") +
-  labs(x = "Harrell's C", y = NULL) +
-  theme_bw()
-
+  geom_errorbar(
+    aes(
+      xmin = cs.lci,
+      xmax = cs.uci
+    ),
+    height = 0.1,
+    linewidth = 0.4,
+    na.rm = TRUE
+  ) +
+  geom_vline(
+    xintercept = 0.5,
+    linetype = "dashed",
+    colour = "grey50"
+  ) +
+  scale_x_continuous(
+    limits = c(0.5, 1),
+    expand = c(0, 0)
+  ) +
+  scale_size_continuous(
+    range = c(0.5, 2.5),
+    guide = "none"
+  ) +
+  labs(
+    x = "Harrell's C-statistic",
+    y = NULL
+  ) +
+  theme_bw() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    axis.text.y = element_text(size = 8),
+    axis.text.x = element_text(size = 8),
+    axis.title.x = element_text(size = 9)
+  )
+p_cstat
 ggsave(
-  "output/cf2/cf2_c_statistic_by_demographics.tiff",
-  p_cstat,
-  width = 9,
+  filename = "output/cf6/cf6_c_statistic_by_demographics.png",
+  plot = p_cstat,
+  width = 8,
   height = 7,
-  dpi = 300
+  dpi = 300,
+)
+
+# CITL Intercept Plot ----
+p_intercept <- ggplot(plot_data, aes(x = intercept, y = Label)) +
+  geom_point(
+    aes(size = N),
+    shape = 16,
+    colour = "blue",
+    na.rm = TRUE
+  ) +
+  geom_errorbar(
+    aes(
+      xmin = int.lci,
+      xmax = int.uci
+    ),
+    height = 0.1,
+    linewidth = 0.4,
+    na.rm = TRUE
+  ) +
+  geom_vline(
+    xintercept = 0,
+    linetype = "dashed",
+    colour = "grey50"
+  ) +
+  scale_x_continuous(
+    limits = c(-0.2, 0.6),
+    expand = c(0, 0)
+  ) +
+  scale_size_continuous(
+    range = c(0.5, 2.5),
+    guide = "none"
+  ) +
+  labs(
+    x = "CITL (intercept)",
+    y = NULL
+  ) +
+  theme_bw() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    axis.text.y = element_text(size = 8),
+    axis.text.x = element_text(size = 8),
+    axis.title.x = element_text(size = 9)
+  )
+p_intercept
+ggsave(
+  filename = "output/cf6/cf6_citl_intercept_by_demographics.png",
+  plot = p_intercept,
+  width = 8,
+  height = 7,
+  dpi = 300,
+)
+
+# Calibration Slope Plot ----
+p_slope <- ggplot(plot_data, aes(x = slope, y = Label)) +
+  geom_point(
+    aes(size = N),
+    shape = 16,
+    colour = "blue",
+    na.rm = TRUE
+  ) +
+  geom_errorbar(
+    aes(
+      xmin = slo.lci,
+      xmax = slo.uci
+    ),
+    height = 0.1,
+    linewidth = 0.4,
+    na.rm = TRUE
+  ) +
+  geom_vline(
+    xintercept = 1,
+    linetype = "dashed",
+    colour = "grey50"
+  ) +
+  scale_x_continuous(
+    limits = c(0.6, 1.2),
+    expand = c(0, 0),
+    breaks = c(0.6, 0.8, 1.0, 1.2, 1.4, 1.6)
+  ) +
+  scale_size_continuous(
+    range = c(0.5, 2.5),
+    guide = "none"
+  ) +
+  labs(
+    x = "Calibration slope",
+    y = NULL
+  ) +
+  theme_bw() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    axis.text.y = element_text(size = 8),
+    axis.text.x = element_text(size = 8),
+    axis.title.x = element_text(size = 9)
+  )
+p_slope
+ggsave(
+  filename = "output/cf6/cf6_calibration_slope_by_demographics.png",
+  plot = p_slope,
+  width = 8,
+  height = 7,
+  dpi = 300,
 )
 
 
-# Calibration intercept plot
-p_intercept <- ggplot(
-  caltab,
-  aes(x = intercept, y = Category)
-) +
-  geom_point(na.rm = TRUE) +
-  geom_errorbar(
-    aes(xmin = int.lci, xmax = int.uci),
-    width = 0.1,
+# Observed/Expected Ratio ----
+p_oe <- ggplot(plot_data, aes(x = oe, y = Label)) +
+  geom_point(
+    aes(size = N),
+    shape = 16,
+    colour = "blue",
     na.rm = TRUE
   ) +
-  geom_vline(xintercept = 0, linetype = "dashed") +
-  facet_wrap(~Demographic, scales = "free_y") +
-  labs(x = "Calibration intercept", y = NULL) +
-  theme_bw()
-
-ggsave(
-  "output/cf2/cf2_CITL_intercept_by_demographics.tiff",
-  p_intercept,
-  width = 9,
-  height = 7,
-  dpi = 300
-)
-
-
-# Calibration slope plot
-p_slope <- ggplot(
-  caltab,
-  aes(x = slope, y = Category)
-) +
-  geom_point(na.rm = TRUE) +
-  geom_errorbar(
-    aes(xmin = slo.lci, xmax = slo.uci),
-    width = 0.1,
-    na.rm = TRUE
-  ) +
-  geom_vline(xintercept = 1, linetype = "dashed") +
-  facet_wrap(~Demographic, scales = "free_y") +
-  labs(x = "Calibration slope", y = NULL) +
-  theme_bw()
-
-ggsave(
-  "output/cf2/cf2_calibration_slope_by_demographics.tiff",
-  p_slope,
-  width = 9,
-  height = 7,
-  dpi = 300
-)
-
-
-# Observed/Expected plot
-p_oe <- ggplot(
-  caltab,
-  aes(x = oe, y = Category)
-) +
-  geom_point(na.rm = TRUE) +
   geom_errorbar(
     aes(xmin = oe.lci, xmax = oe.uci),
-    width = 0.1,
+    height = 0.1,
+    linewidth = 0.4,
     na.rm = TRUE
   ) +
-  geom_vline(xintercept = 1, linetype = "dashed") +
-  facet_wrap(~Demographic, scales = "free_y") +
-  labs(x = "Observed/Expected ratio", y = NULL) +
-  theme_bw()
-
+  geom_vline(
+    xintercept = 1,
+    linetype = "dashed",
+    colour = "grey50"
+  ) +
+  scale_x_continuous(
+    limits = c(0.9, 1.8),
+    expand = c(0, 0),
+    breaks = seq(0, 2, by = 0.2)
+  ) +
+  scale_size_continuous(
+    range = c(0.5, 2.5),
+    guide = "none"
+  ) +
+  labs(
+    x = "Observed/Expected Ratio",
+    y = NULL
+  ) +
+  theme_bw() +
+  theme(
+    panel.grid.major.y = element_blank(),
+    axis.text.y = element_text(size = 8),
+    axis.text.x = element_text(size = 8),
+    axis.title.x = element_text(size = 9)
+  )
+p_oe
 ggsave(
-  "output/cf2/cf2_observed_expected_by_demographics.tiff",
-  p_oe,
-  width = 9,
+  filename = "output/cf6/cf6_observed_expected_by_demographics.png",
+  plot = p_oe,
+  width = 8,
   height = 7,
-  dpi = 300
+  dpi = 300,
 )
+
+# Check limits ----
+plot_ranges <- rbindlist(list(
+  # Harrell's C-statistic
+  plot_data[
+    !is.na(cstat),
+    .(
+      Metric = "Harrell's C",
+      min_estimate = min(cstat),
+      max_estimate = max(cstat),
+      min_CI = min(cs.lci, na.rm = TRUE),
+      max_CI = max(cs.uci, na.rm = TRUE)
+    )
+  ],
+  # Calibration intercept (CITL)
+  plot_data[
+    !is.na(intercept),
+    .(
+      Metric = "CITL intercept",
+      min_estimate = min(intercept),
+      max_estimate = max(intercept),
+      min_CI = min(int.lci, na.rm = TRUE),
+      max_CI = max(int.uci, na.rm = TRUE)
+    )
+  ],
+  # Calibration slope
+  plot_data[
+    !is.na(slope),
+    .(
+      Metric = "Calibration slope",
+      min_estimate = min(slope),
+      max_estimate = max(slope),
+      min_CI = min(slo.lci, na.rm = TRUE),
+      max_CI = max(slo.uci, na.rm = TRUE)
+    )
+  ],
+  # Observed/Expected ratio
+  plot_data[
+    !is.na(oe),
+    .(
+      Metric = "Observed/Expected ratio",
+      min_estimate = min(oe),
+      max_estimate = max(oe),
+      min_CI = min(oe.lci, na.rm = TRUE),
+      max_CI = max(oe.uci, na.rm = TRUE)
+    )
+  ]
+  
+), fill = TRUE)
+print(plot_ranges)
+
+## Check missing and non-finite values ----
+plot_data[, .(
+  cstat_missing = sum(is.na(cstat)),
+  cstat_CI_missing = sum(is.na(cs.lci) | is.na(cs.uci)),
+  cstat_CI_nonfinite = sum(!is.finite(cs.lci) | !is.finite(cs.uci)),
+  
+  intercept_missing = sum(is.na(intercept)),
+  intercept_CI_missing = sum(is.na(int.lci) | is.na(int.uci)),
+  intercept_CI_nonfinite = sum(!is.finite(int.lci) | !is.finite(int.uci)),
+  
+  slope_missing = sum(is.na(slope)),
+  slope_CI_missing = sum(is.na(slo.lci) | is.na(slo.uci)),
+  slope_CI_nonfinite = sum(!is.finite(slo.lci) | !is.finite(slo.uci)),
+  
+  oe_missing = sum(is.na(oe)),
+  oe_CI_missing = sum(is.na(oe.lci) | is.na(oe.uci)),
+  oe_CI_nonfinite = sum(!is.finite(oe.lci) | !is.finite(oe.uci))
+)]
