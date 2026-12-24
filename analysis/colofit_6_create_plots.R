@@ -15,7 +15,7 @@ plot_data <- copy(combined)
 # Add section headings
 plot_data[, Section := fcase(
   Demographic == "Overall", "Overall",
-  Demographic == "fityear", "Year of FIT",
+  Demographic == "year", "Year of FIT",
   Demographic == "sex", "Sex",
   Demographic == "agecat", "Age group (years)",
   Demographic == "eth", "Ethnicity",
@@ -33,7 +33,7 @@ plot_data[, Label := fifelse(
 
 # Define demographic order
 demographic_order <- c(
-  "Overall", "fityear", "sex", "agecat",
+  "Overall", "year", "sex", "agecat",
   "eth", "imd", "reg"
 )
 
