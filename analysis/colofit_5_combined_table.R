@@ -32,6 +32,8 @@ names(cstat)
 names(tabis)
 names(taboe)
 
+setnames(cstat, "c_stat", "cstat")
+
 # Merge using both demographic and category
 combined <- merge(
   cstat,
@@ -50,16 +52,33 @@ combined <- merge(
 # Exponentiated calibration intercept
 combined[, exp.int := exp(intercept)]
 
+# Set demographic order
+combined[, Demographic := factor(
+  Demographic,
+  levels = c(
+    "Overall", "fityear", "sex", "agecat", "eth", "imd", "reg"))]
+
+# Set category order within each demographic
+combined[, Category := factor(
+  as.character(Category),
+  levels = c(
+    "Overall",
+    "2019", "2020", "2021", "2022", "2023", "2024",
+    "female", "male",
+    "<40", "40-49", "50-59", "60-69", ">=70",
+    "White", "Mixed", "Asian", "Black", "Others", "Unavailable",
+    "1 (most deprived)", "2", "3", "4", "5 (least deprived)", "unknown",
+    "East", "East Midlands", "London", "North West", "South East", "South West", "Yorkshire and The Humber"
+  )
+)]
+
 # Arrange columns
 setcolorder(
   combined,
   c(
-    "Demographic", "Category",
-    "cstat", "cs.lci", "cs.uci",
-    "intercept", "int.lci", "int.uci",
-    "slope", "slo.lci", "slo.uci",
-    "obs", "exp", "oe", "oe.lci", "oe.uci",
-    "exp.int"
+    "Demographic", "Category", "N", "cstat", "cs.lci", "cs.uci",
+    "intercept", "int.lci", "int.uci", "slope", "slo.lci", "slo.uci",
+    "obs", "se", "exp", "exp.int", "oe", "oe.lci", "oe.uci"
   )
 )
 
