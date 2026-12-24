@@ -56,7 +56,7 @@ combined[, exp.int := exp(intercept)]
 combined[, Demographic := factor(
   Demographic,
   levels = c(
-    "Overall", "fityear", "sex", "agecat", "eth", "imd", "reg"))]
+    "Overall", "year", "sex", "agecat", "eth", "imd", "reg"))]
 
 # Set category order within each demographic
 combined[, Category := factor(
@@ -71,6 +71,8 @@ combined[, Category := factor(
     "East", "East Midlands", "London", "North West", "South East", "South West", "Yorkshire and The Humber"
   )
 )]
+
+setorder(combined, Demographic, Category)
 
 # Arrange columns
 setcolorder(
