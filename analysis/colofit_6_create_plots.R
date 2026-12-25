@@ -129,7 +129,7 @@ p_cstat <- ggplot(plot_data, aes(x = cstat, y = Label)) +
     colour = "grey50"
   ) +
   scale_x_continuous(
-    limits = c(0.5, 1),
+    limits = c(0.8, 1),
     expand = c(0, 0)
   ) +
   scale_size_continuous(
@@ -229,9 +229,9 @@ p_slope <- ggplot(plot_data, aes(x = slope, y = Label)) +
     colour = "grey50"
   ) +
   scale_x_continuous(
-    limits = c(0.6, 1.4),
+    limits = c(0.8, 1.4),
     expand = c(0, 0),
-    breaks = c(0.6, 0.8, 1.0, 1.2, 1.4)
+    breaks = c(0.8, 1.0, 1.2, 1.4)
   ) +
   scale_size_continuous(
     range = c(0.5, 2.5),
@@ -278,7 +278,7 @@ p_oe <- ggplot(plot_data, aes(x = oe, y = Label)) +
     colour = "grey50"
   ) +
   scale_x_continuous(
-    limits = c(0.4, 2.0),
+    limits = c(0.4, 1.8),
     expand = c(0, 0),
     breaks = seq(0, 2, by = 0.2)
   ) +
