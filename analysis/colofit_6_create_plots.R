@@ -179,7 +179,7 @@ p_intercept <- ggplot(plot_data, aes(x = intercept, y = Label)) +
     colour = "grey50"
   ) +
   scale_x_continuous(
-    limits = c(-0.2, 0.6),
+    limits = c(-0.8, 0.8),
     expand = c(0, 0)
   ) +
   scale_size_continuous(
@@ -229,9 +229,9 @@ p_slope <- ggplot(plot_data, aes(x = slope, y = Label)) +
     colour = "grey50"
   ) +
   scale_x_continuous(
-    limits = c(0.6, 1.2),
+    limits = c(0.6, 1.4),
     expand = c(0, 0),
-    breaks = c(0.6, 0.8, 1.0, 1.2, 1.4, 1.6)
+    breaks = c(0.6, 0.8, 1.0, 1.2, 1.4)
   ) +
   scale_size_continuous(
     range = c(0.5, 2.5),
@@ -278,7 +278,7 @@ p_oe <- ggplot(plot_data, aes(x = oe, y = Label)) +
     colour = "grey50"
   ) +
   scale_x_continuous(
-    limits = c(0.9, 1.8),
+    limits = c(0.4, 2.0),
     expand = c(0, 0),
     breaks = seq(0, 2, by = 0.2)
   ) +
@@ -356,38 +356,7 @@ plot_ranges <- rbindlist(list(
 ), fill = TRUE)
 print(plot_ranges)
 
-# Harrell's C: 10 widest CIs
-plot_data[
-  !is.na(cs.lci) & !is.na(cs.uci),
-  .(Demographic, Category, N, Estimate = cstat,
-    Lower_CI = cs.lci, Upper_CI = cs.uci,
-    CI_width = cs.uci - cs.lci)
-][order(-CI_width)][1:10]
-
-# Calibration slope: 10 widest CIs
-plot_data[
-  !is.na(slo.lci) & !is.na(slo.uci),
-  .(Demographic, Category, N, Estimate = slope,
-    Lower_CI = slo.lci, Upper_CI = slo.uci,
-    CI_width = slo.uci - slo.lci)
-][order(-CI_width)][1:10]
-
-# CITL intercept: 10 widest CIs
-plot_data[
-  !is.na(int.lci) & !is.na(int.uci),
-  .(Demographic, Category, N, Estimate = intercept,
-    Lower_CI = int.lci, Upper_CI = int.uci,
-    CI_width = int.uci - int.lci)
-][order(-CI_width)][1:10]
-
-# O/E ratio: 10 widest CIs
-plot_data[
-  !is.na(oe.lci) & !is.na(oe.uci),
-  .(Demographic, Category, N, Estimate = oe,
-    Lower_CI = oe.lci, Upper_CI = oe.uci,
-    CI_width = oe.uci - oe.lci)
-][order(-CI_width)][1:10]
-
+## Check widest CI ----
 # Harrell's C
 cat("Harrell's C range\n")
 range(
