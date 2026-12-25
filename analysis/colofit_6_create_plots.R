@@ -387,3 +387,31 @@ plot_data[
     Lower_CI = oe.lci, Upper_CI = oe.uci,
     CI_width = oe.uci - oe.lci)
 ][order(-CI_width)][1:10]
+
+# Harrell's C
+cat("Harrell's C range\n")
+range(
+  c(plot_data$cstat, plot_data$cs.lci, plot_data$cs.uci),
+  na.rm = TRUE
+)
+
+# Calibration intercept
+cat("Calibration intercept range\n")
+range(
+  c(plot_data$intercept, plot_data$int.lci, plot_data$int.uci),
+  na.rm = TRUE
+)
+
+# Calibration slope
+cat("Calibration slope range\n")
+range(
+  c(plot_data$slope, plot_data$slo.lci, plot_data$slo.uci),
+  na.rm = TRUE
+)
+
+# Observed/Expected
+cat("Observed/Expected range\n")
+range(
+  c(plot_data$oe, plot_data$oe.lci, plot_data$oe.uci),
+  na.rm = TRUE
+)
