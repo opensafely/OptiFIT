@@ -11,7 +11,13 @@ fit <- readRDS("output/managed_data_6_follow_up.rds")
 colofit <- copy(fit)
 colofit[, fityear := factor(fityear, levels = 2019:2024)]
 colofit[, sex := factor(sex, levels = c("female", "male"))]
-#colofit[, sex := fifelse(sex == "male", 1L, 2L)]
+
+colofit[, agecat := cut(
+  fitage,
+  breaks = c(0, 40, 50, 60, 70, 80, Inf),
+  labels = c("18-40", "40-49", "50-59", "60-69", "70-79", ">=80"),
+  right = FALSE
+)]
 colofit[adjvalue < 4, adjvalue := 4]
 colofit[, crc1y := as.integer(
   !is.na(crc_date) &
@@ -92,8 +98,8 @@ colofit[, .(
 # 7	Yorkshire and The Humber
 
 # Remember to use ADJVALUE****
-setnames(colofit, c("fitage", "adjvalue", "age_cat", "crc1y", "patient_id", "fityear", "imd5", "eth_grp", "region"),
-         c("age", "fit_value", "agecat", "crc_1y", "id", "year", "imd", "eth", "reg"))
+setnames(colofit, c("fitage", "adjvalue", "crc1y", "patient_id", "fityear", "imd5", "eth_grp", "region"),
+         c("age", "fit_value", "crc_1y", "id", "year", "imd", "eth", "reg"))
 colofit[, .(
   N = .N,
   pct = round(.N / nrow(colofit) * 100, 1)
@@ -122,7 +128,7 @@ den[level %in% as.character(2019:2024), variable := "year"]
 den[level %in% c("F", "M"), variable := "gender"]
 den[level == "F", level := "female"]
 den[level == "M", level := "male"]
-den[level %in% c("<40", "40-49", "50-59", "60-69", ">=70"),
+den[level %in% c("18-40", "40-49", "50-59", "60-69", "70-79", ">=80"),
     variable := "agecat"]
 den[level %in% c("White", "Mixed", "Asian", "Black", "Others", "Unavailable"),
     variable := "eth"]

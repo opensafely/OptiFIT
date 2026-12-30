@@ -123,8 +123,8 @@ age_cat_cols <- paste0("age_cat_", 2019:2024)
 den[, (age_cat_cols) := lapply(.SD, function(x) {
   cut(
     x,
-    breaks = c(0, 40, 50, 60, 70, Inf),
-    labels = c("<40", "40-49", "50-59", "60-69", ">=70"),
+    breaks = c(0, 40, 50, 60, 70, 80, Inf),
+    labels = c("18-40", "40-49", "50-59", "60-69", "70-79", ">=80"),
     right = FALSE
   )
 }), .SDcols = age_cols]
