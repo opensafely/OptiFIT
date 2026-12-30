@@ -332,7 +332,7 @@ for(x in 1:5){
 
   if (x == 1) {
     fwrite(tabfit10,
-           file = "output/cf9/cf9_tabfit10_overall.csv")
+           file = "output/cf10/cf10_tabfit10_overall.csv")
   } else {
     tabfit10 <- tabfit10[3, ]
     fwrite(tabfit10,

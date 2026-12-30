@@ -249,10 +249,10 @@ actions:
     needs: [test_analysis_16_set_colofit_cohort, colofit_9_bootstrapping_indices]
     outputs:
       highly_sensitive:
-        tabfit10_rds: output/cf9/cf9_tabfit10_overall.rds
+        tabfit10_rds: output/cf10/cf10_tabfit10_overall.rds
       moderately_sensitive:
-        tabfit10_csv: output/cf9/cf9_tabfit10_overall.csv
-        tabfit10_html: output/cf9/cf9_tabfit10_overall.html
+        tabfit10_csv: output/cf10/cf10_tabfit10_overall.csv
+        tabfit10_html: output/cf10/cf10_tabfit10_overall.html
 
   colofit_11_colofit_bootstrapping:
     run: r:v3 analysis/colofit_11_colofit_bootstrapping.R
