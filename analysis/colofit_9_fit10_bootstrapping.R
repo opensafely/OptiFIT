@@ -52,15 +52,6 @@ for(x in 1:10){
   # Create unique bootstrap ID
   samp[, boot_id := .I]
   
-  print(i)
-  print(x)
-  
-  # Check that bootstrap IDs are unique
-  print(paste("Number of unique bootstrap IDs:", uniqueN(samp$boot_id)))
-  print(paste("Number of sampled rows:", nrow(samp)))
-  
-#  print(samp[, mean(EVENT_VAL)]) #changes every time sample is generated as expected
-  
   # Kaplan Meier table for FIT 10 -----
   ## KM building ----
   fit10km <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10, data = samp, id = id)
@@ -284,21 +275,35 @@ for(x in 1:10){
   print(kmfit[Demographic == "Overall"])
   
   # Save results
-  kmfit10 <- melt(kmfit, id.vars = c("Demographic"))
-  setnames(kmfit10, "value", paste0("value", x))
-  remove(kmfit)
+  kmfit <- melt(kmfit, id.vars = c("Demographic"))
+  setnames(kmfit, "value", paste0("value", x))
   
   #now save all the tables for this iteration of the bootstrap loop
-  tabfit10 <- as.data.table(t(kmfit10))
+  tabfit10 <- as.data.table(t(kmfit))
+  remove(kmfit)
   
-  if (i == 1){
+  if (i == 1) {
     fwrite(tabfit10,
-           file = here("output/cf9/cf9_tabfit10_overall.txt"))
+           file = "output/cf9/cf9_tabfit10_overall.csv.gz")
   } else {
     tabfit10 <- tabfit10[3]
     fwrite(tabfit10,
-           file = here("output/cf9/cf9_tabfit10_overall.txt"),
-           append = TRUE)
+           file = "output/cf9/cf9_tabfit10_overall.csv.gz",
+           append = TRUE,
+           col.names = FALSE)
   }
 }  
+
+boot_results <- fread("output/cf9/cf9_tabfit10_overall.csv.gz")
+
+saveRDS(boot_results,
+        "output/cf9/cf9_tabfit10_overall.rds")
+
+# Export HTML
+print(
+  xtable::xtable(boot_results, digits = 4),
+  type = "html",
+  file = "output/cf9/cf9_tabfit10_overall.html",
+  include.rownames = FALSE
+)
   

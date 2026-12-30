@@ -237,6 +237,15 @@ actions:
         kmfit: output/cf8/cf8_fit10_performance_by_demographics.html
         kmcf1: output/cf8/cf8_cf1_performance_by_demographics.html
 
+  colofit_9_bootstrapping:
+    run: r:v3 analysis/colofit_9_bootstrapping.R
+    needs: [test_analysis_16_set_colofit_cohort]
+    outputs:
+      highly_sensitive:
+        tabfit10_rds: output/cf9/cf9_tabfit10_overall.rds
+      moderately_sensitive:
+        tabfit10_csv: output/cf9/cf9_tabfit10_overall.csv
+        tabfit10_html: output/cf9/cf9_tabfit10_overall.html
 
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
