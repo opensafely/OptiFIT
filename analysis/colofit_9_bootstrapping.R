@@ -284,7 +284,7 @@ for(x in 1:3){
   
   if (i == 1) {
     fwrite(tabfit10,
-           file = "output/cf9/cf9_tabfit10_overall.csv.gz")
+           file = "output/cf9/cf9_tabfit10_overall.csv")
   } else {
     tabfit10 <- tabfit10[3]
     fwrite(tabfit10,
