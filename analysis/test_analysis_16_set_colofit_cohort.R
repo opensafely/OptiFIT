@@ -106,6 +106,31 @@ colofit[, .(
 ), by = .(fit10 = fifelse(fit_value < 10, "<10", ">=10"))]
 colofit[, .N, keyby=fit10]
 
+# Apply the algorithm ----
+colofit[, bz := -0.6592014]
+colofit[,a := 1.6685765*(age/100)^3 -13.9435406*(age/100)^3 * log(age/100)]
+colofit[,f := -1.9965475*(fit_value/100)^(-0.5) - 0.2657153*(fit_value/100)^(-0.5)*log(fit_value/100)]
+colofit[,p :=  0.9208493 *log(plt/100)]
+colofit[,m := -3.9007829 * (mcv/100)]
+colofit[,s := 0.4543275 *(sex == 1)]
+colofit[,lp := a+f+p+m+s]
+colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
+
+# COLOFIT risk cut off groups----
+colofit[, colo_group := "<0.25%"]
+colofit[colofit_surv_predict >= 0.0025, colo_group := ">=0.25%"]
+colofit[colofit_surv_predict >= 0.0064, colo_group := ">=0.64%"]
+colofit[colofit_surv_predict >= 0.01, colo_group := ">=1%"]
+colofit[colofit_surv_predict >= 0.03, colo_group := ">=3%"]
+colofit[, colo_group := as.factor(colo_group)]
+
+colofit[, c("cf0.25", "cf0.64", "cf1", "cf3") := FALSE]
+
+colofit[colofit_surv_predict >= 0.0025, cf0.25 := TRUE]
+colofit[colofit_surv_predict >= 0.0064, cf0.64 := TRUE]
+colofit[colofit_surv_predict >= 0.01, cf1 := TRUE]
+colofit[colofit_surv_predict >= 0.03, cf3 := TRUE]
+
 
 # Create colofit cohort ----
 saveRDS(colofit, "output/colofit.rds")

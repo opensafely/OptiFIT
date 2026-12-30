@@ -282,21 +282,6 @@ print(
 )
 
 # Kaplan Meier table for COLOFIT ----
-##COLOFIT risk cut off groups----
-colofit[, colo_group := "<0.25%"]
-colofit[colofit_surv_predict >= 0.0025, colo_group := ">=0.25%"]
-colofit[colofit_surv_predict >= 0.0064, colo_group := ">=0.64%"]
-colofit[colofit_surv_predict >= 0.01, colo_group := ">=1%"]
-colofit[colofit_surv_predict >= 0.03, colo_group := ">=3%"]
-colofit[, colo_group := as.factor(colo_group)]
-
-colofit[, c("cf0.25", "cf0.64", "cf1", "cf3") := FALSE]
-
-colofit[colofit_surv_predict >= 0.0025, cf0.25 := TRUE]
-colofit[colofit_surv_predict >= 0.0064, cf0.64 := TRUE]
-colofit[colofit_surv_predict >= 0.01, cf1 := TRUE]
-colofit[colofit_surv_predict >= 0.03, cf3 := TRUE]
-
 ## KM building ----
 cf1km <- survfit(Surv(time = fu_days, event = crc_1y) ~ cf1, data = colofit, id = id)
 cf1km_year <- survfit(Surv(time = fu_days, event = crc_1y) ~ cf1 + year, data = colofit, id = id)

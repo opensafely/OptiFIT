@@ -39,3 +39,16 @@ colofit[,lp := a+f+p+m+s]
 colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
 
 var.names <- c("year", "sex",  "agecat", "eth", "imd", "reg")
+
+# Bootstrapping: FIT 10 ----
+
+for(x in 1:5){
+  # Bootstrap sample
+  samp <- colofit[bootstrap_indices[[x]]]
+  
+  # Check duplicated original IDs
+  print(paste("Bootstrap iteration:", x))
+  print(paste("Duplicated original IDs:", sum(duplicated(samp$id))))
+  
+  # Create unique bootstrap ID
+  samp[, boot_id := .I]
