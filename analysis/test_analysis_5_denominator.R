@@ -124,7 +124,7 @@ den[, (age_cat_cols) := lapply(.SD, function(x) {
   cut(
     x,
     breaks = c(0, 40, 50, 60, 70, 80, Inf),
-    labels = c("18-40", "40-49", "50-59", "60-69", "70-79", ">=80"),
+    labels = c("18-39", "40-49", "50-59", "60-69", "70-79", ">=80"),
     right = FALSE
   )
 }), .SDcols = age_cols]

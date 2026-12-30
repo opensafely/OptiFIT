@@ -15,7 +15,7 @@ colofit[, sex := factor(sex, levels = c("female", "male"))]
 colofit[, agecat := cut(
   fitage,
   breaks = c(0, 40, 50, 60, 70, 80, Inf),
-  labels = c("18-40", "40-49", "50-59", "60-69", "70-79", ">=80"),
+  labels = c("18-39", "40-49", "50-59", "60-69", "70-79", ">=80"),
   right = FALSE
 )]
 colofit[adjvalue < 4, adjvalue := 4]
@@ -128,7 +128,7 @@ den[level %in% as.character(2019:2024), variable := "year"]
 den[level %in% c("F", "M"), variable := "gender"]
 den[level == "F", level := "female"]
 den[level == "M", level := "male"]
-den[level %in% c("18-40", "40-49", "50-59", "60-69", "70-79", ">=80"),
+den[level %in% c("18-39", "40-49", "50-59", "60-69", "70-79", ">=80"),
     variable := "agecat"]
 den[level %in% c("White", "Mixed", "Asian", "Black", "Others", "Unavailable"),
     variable := "eth"]
