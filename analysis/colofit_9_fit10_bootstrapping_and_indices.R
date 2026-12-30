@@ -114,7 +114,7 @@ for (x in 1:1000) {
 }
 saveRDS(
   bootstrap_indices,
-  "output/cf9/cf_bootstrap_indices.rds"
+  "output/cf9/cf9_bootstrap_indices.rds"
 )
 
 # Bootstrapping: FIT 10 ----
