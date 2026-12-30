@@ -237,11 +237,12 @@ actions:
         kmfit: output/cf8/cf8_fit10_performance_by_demographics.html
         kmcf1: output/cf8/cf8_cf1_performance_by_demographics.html
 
-  colofit_9_bootstrapping:
-    run: r:v3 analysis/colofit_9_bootstrapping.R
+  colofit_9_fit10_bootstrapping_and_indices:
+    run: r:v3 analysis/colofit_9_fit10_bootstrapping_and_indices.R
     needs: [test_analysis_16_set_colofit_cohort]
     outputs:
       highly_sensitive:
+        bootstrap_indices: output/cf9/cf_bootstrap_indices.rds
         tabfit10_rds: output/cf9/cf9_tabfit10_overall.rds
       moderately_sensitive:
         tabfit10_csv: output/cf9/cf9_tabfit10_overall.csv

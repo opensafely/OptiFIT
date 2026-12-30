@@ -5,7 +5,9 @@ library(survival)
 library(xtable)
 library(graphics)
 library(here)
+options(scipen = 1000000)
 dir.create("output/cf9", recursive = TRUE, showWarnings = FALSE)
+
 
 ##Custom functions ----
 
@@ -37,75 +39,89 @@ colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
 
 var.names <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 
-# Set seed for reproducibility
+# Check one sample's survival estimates ----
+# # Set seed for reproducibility
+# set.seed(123)
+# 
+# # 1. Generate ONE bootstrap sample
+# samp <- colofit[sample(
+#   1:nrow(colofit),
+#   size = nrow(colofit),
+#   replace = TRUE
+# )]
+# 
+# # 2. Create unique bootstrap ID
+# samp[, boot_id := .I]
+# 
+# # 3. Check sample size and duplicates
+# cat("Total rows:", nrow(samp), "\n")
+# cat("Unique original IDs:", uniqueN(samp$id), "\n")
+# cat("Unique bootstrap IDs:", uniqueN(samp$boot_id), "\n")
+# cat("Duplicated original IDs:", sum(duplicated(samp$id)), "\n")
+# 
+# # 4. Run survfit using original ID
+# fit_original_id <- survfit(
+#   Surv(fu_days, crc_1y) ~ fit10,
+#   data = samp,
+#   id = id
+# )
+# 
+# # 5. Run survfit using bootstrap ID
+# fit_boot_id <- survfit(
+#   Surv(fu_days, crc_1y) ~ fit10,
+#   data = samp,
+#   id = boot_id
+# )
+# 
+# # 6. Compare number of observations and subjects
+# cat("\nOriginal ID:\n")
+# print(fit_original_id$n)
+# print(fit_original_id$n.id)
+# 
+# cat("\nBootstrap ID:\n")
+# print(fit_boot_id$n)
+# print(fit_boot_id$n.id)
+# 
+# # 7. Compare 365-day survival estimates
+# cat("\nSurvival estimates using original ID:\n")
+# print(summary(fit_original_id, times = 365)$surv)
+# 
+# cat("\nSurvival estimates using bootstrap ID:\n")
+# print(summary(fit_boot_id, times = 365)$surv)
+# 
+# # Compare standard errors
+# summary(fit_original_id, times = 365)$std.err
+# summary(fit_boot_id, times = 365)$std.err
+# 
+# # Compare numbers at risk
+# summary(fit_original_id, times = 365)$n.risk
+# summary(fit_boot_id, times = 365)$n.risk
+# 
+# # Compare number of events
+# summary(fit_original_id, times = 365)$n.event
+# summary(fit_boot_id, times = 365)$n.event
+
+
+# Generate bootstrap indices ----
 set.seed(123)
-
-# 1. Generate ONE bootstrap sample
-samp <- colofit[sample(
-  1:nrow(colofit),
-  size = nrow(colofit),
-  replace = TRUE
-)]
-
-# 2. Create unique bootstrap ID
-samp[, boot_id := .I]
-
-# 3. Check sample size and duplicates
-cat("Total rows:", nrow(samp), "\n")
-cat("Unique original IDs:", uniqueN(samp$id), "\n")
-cat("Unique bootstrap IDs:", uniqueN(samp$boot_id), "\n")
-cat("Duplicated original IDs:", sum(duplicated(samp$id)), "\n")
-
-# 4. Run survfit using original ID
-fit_original_id <- survfit(
-  Surv(fu_days, crc_1y) ~ fit10,
-  data = samp,
-  id = id
+bootstrap_indices <- vector("list", 1000)
+for (x in 1:1000) {
+  bootstrap_indices[[x]] <- sample(
+    1:nrow(colofit),
+    size = nrow(colofit),
+    replace = TRUE
+  )
+}
+saveRDS(
+  bootstrap_indices,
+  "output/cf9/cf_bootstrap_indices.rds"
 )
-
-# 5. Run survfit using bootstrap ID
-fit_boot_id <- survfit(
-  Surv(fu_days, crc_1y) ~ fit10,
-  data = samp,
-  id = boot_id
-)
-
-# 6. Compare number of observations and subjects
-cat("\nOriginal ID:\n")
-print(fit_original_id$n)
-print(fit_original_id$n.id)
-
-cat("\nBootstrap ID:\n")
-print(fit_boot_id$n)
-print(fit_boot_id$n.id)
-
-# 7. Compare 365-day survival estimates
-cat("\nSurvival estimates using original ID:\n")
-print(summary(fit_original_id, times = 365)$surv)
-
-cat("\nSurvival estimates using bootstrap ID:\n")
-print(summary(fit_boot_id, times = 365)$surv)
-
-# Compare standard errors
-summary(fit_original_id, times = 365)$std.err
-summary(fit_boot_id, times = 365)$std.err
-
-# Compare numbers at risk
-summary(fit_original_id, times = 365)$n.risk
-summary(fit_boot_id, times = 365)$n.risk
-
-# Compare number of events
-summary(fit_original_id, times = 365)$n.event
-summary(fit_boot_id, times = 365)$n.event
-
-################################################
 
 # Bootstrapping: FIT 10 ----
-for(x in 1:3){
+
+for(x in 1:5){
   # Bootstrap sample
-  samp <- colofit[sample(1:nrow(colofit),
-                         size = nrow(colofit),
-                         replace = TRUE), ]
+  samp <- colofit[bootstrap_indices[[x]]]
 
   # Check duplicated original IDs
   print(paste("Bootstrap iteration:", x))
@@ -116,14 +132,14 @@ for(x in 1:3){
 
   # Kaplan Meier table for FIT 10 -----
   ## KM building ----
-  fit10km <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10, data = samp, id = id)
-  fit10km_year <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + year, data = samp, id = id)
-  fit10km_sex <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + sex, data = samp, id = id)
-  fit10km_age <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + agecat, data = samp, id = id)
-  fit10km_eth <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + eth, data = samp, id = id)
-  fit10km_imd <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + imd, data = samp, id = id)
-  fit10km_reg <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + reg, data = samp, id = id)
-  kmperf <- summary(survfit(Surv(time = fu_days, event = crc_1y) ~  1, data = samp, id = id), time = 365)$surv
+  fit10km <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10, data = samp, id = boot_id)
+  fit10km_year <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + year, data = samp, id = boot_id)
+  fit10km_sex <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + sex, data = samp, id = boot_id)
+  fit10km_age <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + agecat, data = samp, id = boot_id)
+  fit10km_eth <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + eth, data = samp, id = boot_id)
+  fit10km_imd <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + imd, data = samp, id = boot_id)
+  fit10km_reg <- survfit(Surv(time = fu_days, event = crc_1y) ~ fit10 + reg, data = samp, id = boot_id)
+  kmperf <- summary(survfit(Surv(time = fu_days, event = crc_1y) ~  1, data = samp, id = boot_id), time = 365)$surv
 
   # Kaplein_meier predicted at 365 days ----
   # overall
@@ -255,32 +271,32 @@ for(x in 1:3){
   kmfit[Demographic == "Overall",test_pos_rate := samp[fit10 == TRUE, .N]/samp[, .N]]
 
   # Year
-  kmfit[Demographic == "2019",test_pos_rate := samp[fit10 == 1 & year == "2019", .N]/samp[year == "2019", .N]]
-  kmfit[Demographic == "2020",test_pos_rate := samp[fit10 == 1 & year == "2020", .N]/samp[year == "2020", .N]]
-  kmfit[Demographic == "2021",test_pos_rate := samp[fit10 == 1 & year == "2021", .N]/samp[year == "2021", .N]]
-  kmfit[Demographic == "2022",test_pos_rate := samp[fit10 == 1 & year == "2022", .N]/samp[year == "2022", .N]]
-  kmfit[Demographic == "2023",test_pos_rate := samp[fit10 == 1 & year == "2023", .N]/samp[year == "2023", .N]]
-  kmfit[Demographic == "2024",test_pos_rate := samp[fit10 == 1 & year == "2024", .N]/samp[year == "2024", .N]]
+  kmfit[Demographic == "2019",test_pos_rate := samp[fit10 == TRUE & year == "2019", .N]/samp[year == "2019", .N]]
+  kmfit[Demographic == "2020",test_pos_rate := samp[fit10 == TRUE & year == "2020", .N]/samp[year == "2020", .N]]
+  kmfit[Demographic == "2021",test_pos_rate := samp[fit10 == TRUE & year == "2021", .N]/samp[year == "2021", .N]]
+  kmfit[Demographic == "2022",test_pos_rate := samp[fit10 == TRUE & year == "2022", .N]/samp[year == "2022", .N]]
+  kmfit[Demographic == "2023",test_pos_rate := samp[fit10 == TRUE & year == "2023", .N]/samp[year == "2023", .N]]
+  kmfit[Demographic == "2024",test_pos_rate := samp[fit10 == TRUE & year == "2024", .N]/samp[year == "2024", .N]]
 
   # Sex
-  kmfit[Demographic == "Female",test_pos_rate := samp[fit10 == 1 & sex == "female", .N]/samp[sex == "female", .N]]
-  kmfit[Demographic == "Male",test_pos_rate := samp[fit10 == 1 & sex == "male", .N]/samp[sex == "male", .N]]
+  kmfit[Demographic == "Female",test_pos_rate := samp[fit10 == TRUE & sex == "female", .N]/samp[sex == "female", .N]]
+  kmfit[Demographic == "Male",test_pos_rate := samp[fit10 == TRUE & sex == "male", .N]/samp[sex == "male", .N]]
 
   # Age
-  kmfit[Demographic == "18-39",test_pos_rate := samp[fit10 == 1 & agecat == "18-39", .N]/samp[agecat == "18-39", .N]]
-  kmfit[Demographic == "40-49",test_pos_rate := samp[fit10 == 1 & agecat == "40-49", .N]/samp[agecat == "40-49", .N]]
-  kmfit[Demographic == "50-59",test_pos_rate := samp[fit10 == 1 & agecat == "50-59", .N]/samp[agecat == "50-59", .N]]
-  kmfit[Demographic == "60-69",test_pos_rate := samp[fit10 == 1 & agecat == "60-69", .N]/samp[agecat == "60-69", .N]]
-  kmfit[Demographic == "70-79",test_pos_rate := samp[fit10 == 1 & agecat == "70-79", .N]/samp[agecat == "70-79", .N]]
-  kmfit[Demographic == ">=80",test_pos_rate := samp[fit10 == 1 & agecat == ">=80", .N]/samp[agecat == ">=80", .N]]
+  kmfit[Demographic == "18-39",test_pos_rate := samp[fit10 == TRUE & agecat == "18-39", .N]/samp[agecat == "18-39", .N]]
+  kmfit[Demographic == "40-49",test_pos_rate := samp[fit10 == TRUE & agecat == "40-49", .N]/samp[agecat == "40-49", .N]]
+  kmfit[Demographic == "50-59",test_pos_rate := samp[fit10 == TRUE & agecat == "50-59", .N]/samp[agecat == "50-59", .N]]
+  kmfit[Demographic == "60-69",test_pos_rate := samp[fit10 == TRUE & agecat == "60-69", .N]/samp[agecat == "60-69", .N]]
+  kmfit[Demographic == "70-79",test_pos_rate := samp[fit10 == TRUE & agecat == "70-79", .N]/samp[agecat == "70-79", .N]]
+  kmfit[Demographic == ">=80",test_pos_rate := samp[fit10 == TRUE & agecat == ">=80", .N]/samp[agecat == ">=80", .N]]
 
   # Ethnicity
-  kmfit[Demographic == "White", test_pos_rate := samp[fit10 == 1 & eth == "White", .N]/samp[eth == "White", .N]]
-  kmfit[Demographic == "Mixed", test_pos_rate := samp[fit10 == 1 & eth == "Mixed", .N]/samp[eth == "Mixed", .N]]
-  kmfit[Demographic == "Asian", test_pos_rate := samp[fit10 == 1 & eth == "Asian", .N]/samp[eth == "Asian", .N]]
-  kmfit[Demographic == "Black", test_pos_rate := samp[fit10 == 1 & eth == "Black", .N]/samp[eth == "Black", .N]]
-  kmfit[Demographic == "Others", test_pos_rate := samp[fit10 == 1 & eth == "Others", .N]/samp[eth == "Others", .N]]
-  kmfit[Demographic == "Unavailable", test_pos_rate := samp[fit10 == 1 & eth == "Unavailable", .N]/samp[eth == "Unavailable", .N]]
+  kmfit[Demographic == "White", test_pos_rate := samp[fit10 == TRUE & eth == "White", .N]/samp[eth == "White", .N]]
+  kmfit[Demographic == "Mixed", test_pos_rate := samp[fit10 == TRUE & eth == "Mixed", .N]/samp[eth == "Mixed", .N]]
+  kmfit[Demographic == "Asian", test_pos_rate := samp[fit10 == TRUE & eth == "Asian", .N]/samp[eth == "Asian", .N]]
+  kmfit[Demographic == "Black", test_pos_rate := samp[fit10 == TRUE & eth == "Black", .N]/samp[eth == "Black", .N]]
+  kmfit[Demographic == "Others", test_pos_rate := samp[fit10 == TRUE & eth == "Others", .N]/samp[eth == "Others", .N]]
+  kmfit[Demographic == "Unavailable", test_pos_rate := samp[fit10 == TRUE & eth == "Unavailable", .N]/samp[eth == "Unavailable", .N]]
 
   # IMD
   kmfit[Demographic == "IMD 1 (Most deprived)", test_pos_rate := samp[fit10 == TRUE & imd == "1 (most deprived)", .N]/samp[imd == "1 (most deprived)", .N]]
@@ -291,29 +307,29 @@ for(x in 1:3){
   kmfit[Demographic == "IMD Unknown", test_pos_rate := samp[fit10 == TRUE & imd == "unknown", .N]/samp[imd == "unknown", .N]]
 
   # Region
-  kmfit[Demographic == "East", test_pos_rate := samp[fit10 == 1 & reg == "East", .N]/samp[reg == "East", .N]]
-  kmfit[Demographic == "East Midlands", test_pos_rate := samp[fit10 == 1 & reg == "East Midlands", .N]/samp[reg == "East Midlands", .N]]
-  kmfit[Demographic == "London", test_pos_rate := samp[fit10 == 1 & reg == "London", .N]/samp[reg == "London", .N]]
-  kmfit[Demographic == "North West", test_pos_rate := samp[fit10 == 1 & reg == "North West", .N]/samp[reg == "North West", .N]]
-  kmfit[Demographic == "South East", test_pos_rate := samp[fit10 == 1 & reg == "South East", .N]/samp[reg == "South East", .N]]
-  kmfit[Demographic == "South West", test_pos_rate := samp[fit10 == 1 & reg == "South West", .N]/samp[reg == "South West", .N]]
-  kmfit[Demographic == "Yorkshire and The Humber", test_pos_rate := samp[fit10 == 1 & reg == "Yorkshire and The Humber", .N]/samp[reg == "Yorkshire and The Humber", .N]]
+  kmfit[Demographic == "East", test_pos_rate := samp[fit10 == TRUE & reg == "East", .N]/samp[reg == "East", .N]]
+  kmfit[Demographic == "East Midlands", test_pos_rate := samp[fit10 == TRUE & reg == "East Midlands", .N]/samp[reg == "East Midlands", .N]]
+  kmfit[Demographic == "London", test_pos_rate := samp[fit10 == TRUE & reg == "London", .N]/samp[reg == "London", .N]]
+  kmfit[Demographic == "North West", test_pos_rate := samp[fit10 == TRUE & reg == "North West", .N]/samp[reg == "North West", .N]]
+  kmfit[Demographic == "South East", test_pos_rate := samp[fit10 == TRUE & reg == "South East", .N]/samp[reg == "South East", .N]]
+  kmfit[Demographic == "South West", test_pos_rate := samp[fit10 == TRUE & reg == "South West", .N]/samp[reg == "South West", .N]]
+  kmfit[Demographic == "Yorkshire and The Humber", test_pos_rate := samp[fit10 == TRUE & reg == "Yorkshire and The Humber", .N]/samp[reg == "Yorkshire and The Humber", .N]]
 
   ## Add overall crc free ----
   kmfit[Demographic == "Overall",
-        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~  1, data = samp, id = id), time = 365)$surv]
+        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~  1, data = samp, id = boot_id), time = 365)$surv]
   kmfit[Demographic == "2019" |Demographic == "2020" | Demographic == "2021" | Demographic == "2022" | Demographic == "2023" |Demographic == "2024",
-        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~  year, data = samp, id = id), time = 365)$surv]
+        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~  year, data = samp, id = boot_id), time = 365)$surv]
   kmfit[Demographic == "Female" | Demographic == "Male",
-        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~  sex, data = samp, id = id), time = 365)$surv]
+        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~  sex, data = samp, id = boot_id), time = 365)$surv]
   kmfit[Demographic == "18-39" |Demographic == "40-49" | Demographic == "50-59" | Demographic == "60-69" | Demographic == "70-79" | Demographic == ">=80",
-        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~  agecat, data = samp, id = id), time = 365)$surv]
+        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~  agecat, data = samp, id = boot_id), time = 365)$surv]
   kmfit[Demographic == "White" | Demographic == "Mixed" | Demographic == "Asian" | Demographic == "Black" | Demographic == "Others" | Demographic == "Unavailable",
-        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~ eth, data = samp, id = id), time = 365)$surv]
+        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~ eth, data = samp, id = boot_id), time = 365)$surv]
   kmfit[Demographic == "IMD 1 (Most deprived)" | Demographic == "IMD 2" | Demographic == "IMD 3" | Demographic == "IMD 4" | Demographic == "IMD 5 (Least deprived)" | Demographic == "IMD Unknown",
-        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~ imd, data = samp, id = id), time = 365)$surv]
+        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~ imd, data = samp, id = boot_id), time = 365)$surv]
   kmfit[Demographic == "East" | Demographic == "East Midlands" | Demographic == "London" | Demographic == "North West" | Demographic == "South East" | Demographic == "South West" | Demographic == "Yorkshire and The Humber",
-        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~ reg, data = samp, id = id), time = 365)$surv]
+        crc_free_total := summary(survfit(Surv(time = fu_days, event = crc_1y) ~ reg, data = samp, id = boot_id), time = 365)$surv]
 
   # Performance characteristics ----
   kmfit[, crc_prev := 1 - crc_free_total]
@@ -366,15 +382,3 @@ print(
   file = "output/cf9/cf9_tabfit10_overall.html",
   include.rownames = FALSE
 )
-
-# Compare standard errors
-summary(fit_original_id, times = 365)$std.err
-summary(fit_boot_id, times = 365)$std.err
-
-# Compare numbers at risk
-summary(fit_original_id, times = 365)$n.risk
-summary(fit_boot_id, times = 365)$n.risk
-
-# Compare number of events
-summary(fit_original_id, times = 365)$n.event
-summary(fit_boot_id, times = 365)$n.event
