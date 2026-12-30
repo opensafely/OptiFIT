@@ -244,7 +244,7 @@ actions:
       highly_sensitive:
         tabfit10_rds: output/cf9/cf9_tabfit10_overall.rds
       moderately_sensitive:
-        tabfit10_csv: output/cf9/cf9_tabfit10_overall.csv.gz
+        tabfit10_csv: output/cf9/cf9_tabfit10_overall.csv
         tabfit10_html: output/cf9/cf9_tabfit10_overall.html
 
   generate_dataset_value_null:

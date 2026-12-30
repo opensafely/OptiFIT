@@ -288,13 +288,13 @@ for(x in 1:3){
   } else {
     tabfit10 <- tabfit10[3]
     fwrite(tabfit10,
-           file = "output/cf9/cf9_tabfit10_overall.csv.gz",
+           file = "output/cf9/cf9_tabfit10_overall.csv",
            append = TRUE,
            col.names = FALSE)
   }
 }  
 
-boot_results <- fread("output/cf9/cf9_tabfit10_overall.csv.gz")
+boot_results <- fread("output/cf9/cf9_tabfit10_overall.csv")
 
 saveRDS(boot_results,
         "output/cf9/cf9_tabfit10_overall.rds")
