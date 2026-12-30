@@ -226,6 +226,16 @@ actions:
         calicurve: output/cf7/cf7_calibration_plot_cc_predbins_freq.png
         calicurve2: output/cf7/cf7_calib_curve_cc_predbins_0.1risk_zoomed.png
 
+  colofit_8_fit10_net_benefit:
+    run: r:v3 analysis/colofit_8_fit10_net_benefit.R
+    needs: [test_analysis_16_set_colofit_cohort]
+    outputs:
+      highly_sensitive:
+        kmfit: output/cf8/cf8_fit10_performance_by_demographics.rds
+      moderately_sensitive:
+        kmfit: output/cf8/cf8_fit10_performance_by_demographics.html
+
+
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
     outputs:

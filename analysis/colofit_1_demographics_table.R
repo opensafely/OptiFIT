@@ -126,7 +126,7 @@ print(xtable(tab1, digits = 4),
 
 #Males
 i <- 1
-temp <- colofit[sex == 1,]
+temp <- colofit[sex == "male",]
 for (x in var.names){
   tab0 <- temp[, .N, keyby = get(x)]
   tab0[, perc := (N/nrow(temp))*100]
@@ -165,7 +165,7 @@ print(xtable(tab1, digits = 4),
 
 #Females
 i <- 1
-temp <- colofit[sex == 2,]
+temp <- colofit[sex == "female",]
 for (x in var.names){
   tab0 <- temp[, .N, keyby = get(x)]
   tab0[, perc := (N/nrow(temp))*100]
