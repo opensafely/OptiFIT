@@ -21,6 +21,14 @@ colofit[, crc1y := as.integer(
 fit[, .(fit = .N), keyby=crc1y]
 colofit[, .(colofit = .N), keyby=crc1y]
 
+colofit[, death1y := as.integer(
+  !is.na(ddate) &
+    ddate >= fitdate &
+    ddate <= fitdate + 365.25
+)]
+fit[, .(fit = .N), keyby=death1y]
+colofit[, .(colofit = .N), keyby=death1y]
+
 colofit[, fit1y := as.IDate(
   as.Date(fitdate) + 365.25
 )]
@@ -103,4 +111,173 @@ colofit_filtered[, .N, keyby=fit10]
 
 saveRDS(colofit_filtered, "output/colofit_filtered.rds")
 #colofit_filtered <- readRDS("output/colofit_filtered.rds")
+
+# Create demongraphic table with this ----
+## Load denominator table ----
+den <- readRDS("output/ta5/ta5_denominator_by_year_filtered.rds")
+setnames(den, "variable", "level")
+den[, variable := NA_character_]
+den[level == "Total", variable := "Total"]
+den[level %in% as.character(2019:2024), variable := "fityear"]
+den[level %in% c("F", "M"), variable := "gender"]
+den[level %in% c("<40", "40-49", "50-59", "60-69", ">=70"),
+    variable := "age_cat"]
+den[level %in% c("White", "Mixed", "Asian", "Black", "Others", "Unavailable"),
+    variable := "eth_grp"]
+den[level %in% c("1 (most deprived)", "2", "3", "4", "5 (least deprived)", "unknown"),
+    variable := "imd5"]
+den[level %in% unique(colofit$reg), variable := "region"]
+
+## Create table function ----
+make_tab <- function(dt, var) {
+  dt[, {
+    n_false <- sum(fit10 == FALSE, na.rm = TRUE)
+    n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
+    n_crc1y <- sum(crc_1y == TRUE, na.rm = TRUE)
+    n_death1y <- sum(death1y == TRUE, na.rm = TRUE)
+    n_bld <- sum(bld == TRUE, na.rm = TRUE)
+    
+    .(
+      overall        = rnd(.N),
+      overall_colpct = round(.N / nrow(dt) * 100, 1),
+      fitp = paste0(rnd(n_true), " (", round(n_true / (n_false + n_true) * 100, 1), "%)"),
+      crc1y = paste0(rnd(n_crc1y), " (", round(n_crc1y / .N * 100, 1), "%)"),
+      death1y = paste0(rnd(n_death1y), " (", round(n_death1y / .N * 100, 1), "%)"),
+      bld = paste0(rnd(n_bld), " (", round(n_bld / .N * 100, 1), "%)")
+    )
+  }, keyby = var][
+    , `:=`(variable = var, level = as.character(get(var)))
+  ][
+    , .(variable, level, overall, overall_colpct, fitp, crc1y, death1y, bld)
+  ]
+}
+
+vars <- c("year", "sex", "agecat", "eth", "imd", "reg")
+
+## Create table for all colofit ----
+fit_all <- rbindlist(lapply(vars, function(v) make_tab(colofit, v)))
+total <- colofit[, {
+  n_false <- sum(fit10 == FALSE, na.rm = TRUE)
+  n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
+  n_crc1y <- sum(crc_1y == TRUE, na.rm = TRUE)
+  n_death1y <- sum(death1y == TRUE, na.rm = TRUE)
+  n_bld <- sum(bld == TRUE, na.rm = TRUE)
+  
+  .(
+    variable = "Total",
+    level = "Total",
+    overall = rnd(.N),
+    overall_colpct = 100,
+    fitp = paste0(rnd(n_true), " (", round(n_true / (n_false + n_true) * 100, 1), "%)"),
+    crc1y = paste0(rnd(n_crc1y), " (", round(n_crc1y / .N * 100, 1), "%)"),
+    death1y = paste0(rnd(n_death1y), " (", round(n_death1y / .N * 100, 1), "%)"),
+    bld = paste0(rnd(n_bld), " (", round(n_bld / .N * 100, 1), "%)")
+  )
+}]
+
+fit_all <- rbindlist(list(total, fit_all))
+
+final_table <- merge(
+  den,
+  fit_all,
+  by = c("variable", "level"),
+  all = TRUE,
+  sort = FALSE
+)
+final_table[, overall_rowpct := round(
+  as.numeric(gsub(",", "", sub(" \\(.*", "", overall))) /
+    as.numeric(gsub(",", "", sub(" \\(.*", "", rowtotal))) * 100,
+  1
+)]
+
+setcolorder(
+  final_table,
+  c(
+    "variable",
+    "level",
+    "rowtotal",
+    "overall",
+    "overall_colpct",
+    "overall_rowpct",
+    "fitp",
+    "crc1y",
+    "death1y",
+    "bld"
+  )
+)
+setnames(final_table,
+         c("variable", "level", "rowtotal", "overall", "overall_colpct", "overall_rowpct", "fitp", "crc1y", "death1y", "bld"),
+         c("demographics", "level", "person-year (col%)", "study_pop", "col%", "row%", "fit≥10 (row%)",
+           "crc (row%)", "death (row%)", "bld_available (row%)"))
+print(
+  xtable(final_table),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/ta16/ta16_colofit_demographic_table_with_denominator_and_blood.html"
+)
+
+## Create table for filtered colofit ----
+fit_all_filtered <- rbindlist(lapply(vars, function(v) make_tab(colofit_filtered, v)))
+total_filtered <- colofit_filtered[, {
+  n_false <- sum(fit10 == FALSE, na.rm = TRUE)
+  n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
+  n_crc1y <- sum(crc_1y == TRUE, na.rm = TRUE)
+  n_death1y <- sum(death1y == TRUE, na.rm = TRUE)
+  n_bld <- sum(bld == TRUE, na.rm = TRUE)
+  
+  .(
+    variable = "Total",
+    level = "Total",
+    overall = rnd(.N),
+    overall_colpct = 100,
+    fitp = paste0(rnd(n_true), " (", round(n_true / (n_false + n_true) * 100, 1), "%)"),
+    crc1y = paste0(rnd(n_crc1y), " (", round(n_crc1y / .N * 100, 1), "%)"),
+    death1y = paste0(rnd(n_death1y), " (", round(n_death1y / .N * 100, 1), "%)"),
+    bld = paste0(rnd(n_bld), " (", round(n_bld / .N * 100, 1), "%)")
+  )
+}]
+
+fit_all_filtered <- rbindlist(list(total_filtered, fit_all_filtered))
+
+final_table_filtered <- merge(
+  den,
+  fit_all_filtered,
+  by = c("variable", "level"),
+  all = TRUE,
+  sort = FALSE
+)
+final_table_filtered[, overall_rowpct := round(
+  as.numeric(gsub(",", "", sub(" \\(.*", "", overall))) /
+    as.numeric(gsub(",", "", sub(" \\(.*", "", rowtotal))) * 100,
+  1
+)]
+
+setcolorder(
+  final_table_filtered,
+  c(
+    "variable",
+    "level",
+    "rowtotal",
+    "overall",
+    "overall_colpct",
+    "overall_rowpct",
+    "fitp",
+    "crc1y",
+    "death1y",
+    "bld"
+  )
+)
+setnames(final_table_filtered,
+         c("variable", "level", "rowtotal", "overall", "overall_colpct", "overall_rowpct", "fitp", "crc1y", "death1y", "bld"),
+         c("demographics", "level", "person-year (col%)", "study_pop", "col%", "row%", "fit≥10 (row%)",
+           "crc (row%)", "death (row%)", "bld_available (row%)"))
+
+
+print(
+  xtable(final_table_filtered),
+  type = "html",
+  include.rownames = FALSE,
+  file = "output/ta16/ta16_colofit_filtered_demographic_table_with_denominator_and_blood.html"
+)
+
 

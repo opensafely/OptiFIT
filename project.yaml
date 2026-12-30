@@ -153,12 +153,15 @@ actions:
 
   test_analysis_16_set_colofit_cohort:
     run: r:v2 analysis/test_analysis_16_set_colofit_cohort.R
-    needs: [generate_follow_up_cohort, test_analysis_15_follow_up]
+    needs: [generate_follow_up_cohort, test_analysis_5_denominator, test_analysis_15_follow_up]
     outputs:
       highly_sensitive:
         dataset: output/colofit.rds
         dataset_filtered: output/colofit_filtered.rds
-      moderately_sensitive: {}    
+      moderately_sensitive:
+        final_table: output/ta16/ta16_colofit_demographic_table_with_denominator_and_blood.html
+        final_table_filtered: output/ta16/ta16_colofit_filtered_demographic_table_with_denominator_and_blood.html
+      
   
   colofit_1_demographics_table:
     run: r:v3 analysis/colofit_1_demographics_table.R
@@ -236,7 +239,3 @@ actions:
       moderately_sensitive:
         tbl_comp: output/tbl_null.html
   
-        cstats: output/cf2/cf2_c_statistic_by_demographics.png
-        intercept: output/cf2/cf2_CITL_intercept_by_demographics.png
-        calslope: output/cf2/cf2_calibration_slope_by_demographics.png
-        obsexp: output/cf2/cf2_obesrved_expected_by_demographics.png
