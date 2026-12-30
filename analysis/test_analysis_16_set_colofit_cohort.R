@@ -118,15 +118,17 @@ den <- readRDS("output/ta5/ta5_denominator_by_year_filtered.rds")
 setnames(den, "variable", "level")
 den[, variable := NA_character_]
 den[level == "Total", variable := "Total"]
-den[level %in% as.character(2019:2024), variable := "fityear"]
+den[level %in% as.character(2019:2024), variable := "year"]
 den[level %in% c("F", "M"), variable := "gender"]
+den[level == "F", level := "female"]
+den[level == "M", level := "male"]
 den[level %in% c("<40", "40-49", "50-59", "60-69", ">=70"),
-    variable := "age_cat"]
+    variable := "agecat"]
 den[level %in% c("White", "Mixed", "Asian", "Black", "Others", "Unavailable"),
-    variable := "eth_grp"]
+    variable := "eth"]
 den[level %in% c("1 (most deprived)", "2", "3", "4", "5 (least deprived)", "unknown"),
-    variable := "imd5"]
-den[level %in% unique(colofit$reg), variable := "region"]
+    variable := "imd"]
+den[level %in% unique(colofit$reg), variable := "reg"]
 
 ## Create table function ----
 make_tab <- function(dt, var) {
@@ -156,6 +158,7 @@ vars <- c("year", "sex", "agecat", "eth", "imd", "reg")
 
 ## Create table for all colofit ----
 fit_all <- rbindlist(lapply(vars, function(v) make_tab(colofit, v)))
+fit_all[variable == "sex", variable := "gender"]
 total <- colofit[, {
   n_false <- sum(fit10 == FALSE, na.rm = TRUE)
   n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
@@ -174,6 +177,7 @@ total <- colofit[, {
     bld = paste0(rnd(n_bld), " (", round(n_bld / .N * 100, 1), "%)")
   )
 }]
+fit_all
 
 fit_all <- rbindlist(list(total, fit_all))
 
@@ -218,6 +222,7 @@ print(
 
 ## Create table for filtered colofit ----
 fit_all_filtered <- rbindlist(lapply(vars, function(v) make_tab(colofit_filtered, v)))
+fit_all_filtered[variable == "sex", variable := "gender"]
 total_filtered <- colofit_filtered[, {
   n_false <- sum(fit10 == FALSE, na.rm = TRUE)
   n_true  <- sum(fit10 == TRUE, na.rm = TRUE)
