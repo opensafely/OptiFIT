@@ -92,7 +92,7 @@ var.names <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 # summary(fit_boot_id, times = 365)$n.event
 
 # Bootstrapping: FIT 10 ----
-for(x in 1:5){
+for(x in 1:1000){
   # Bootstrap sample
   samp <- colofit[bootstrap_indices[[x]]]
 

@@ -31,7 +31,7 @@ var.names <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 
 # Bootstrapping: Colofit 1% ----
 
-for(x in 1:5){
+for(x in 1:1000){
   # Bootstrap sample
   samp <- colofit[bootstrap_indices[[x]]]
   
