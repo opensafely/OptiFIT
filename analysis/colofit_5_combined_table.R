@@ -65,7 +65,7 @@ combined[, Category := factor(
     "Overall",
     "2019", "2020", "2021", "2022", "2023", "2024",
     "female", "male",
-    "<40", "40-49", "50-59", "60-69", ">=70",
+    "18-39", "40-49", "50-59", "60-69", "70-79", ">=80",
     "White", "Mixed", "Asian", "Black", "Others", "Unavailable",
     "1 (most deprived)", "2", "3", "4", "5 (least deprived)", "unknown",
     "East", "East Midlands", "London", "North West", "South East", "South West", "Yorkshire and The Humber"
