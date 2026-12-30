@@ -6,7 +6,7 @@ library(xtable)
 library(graphics)
 library(here)
 options(scipen = 1000000)
-dir.create("output/cf9", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/cf10", recursive = TRUE, showWarnings = FALSE)
 
 
 ##Custom functions ----
@@ -25,17 +25,7 @@ ci.colbind <- function(dt, or, x, y, newvar, dp = 2, sep = "-"){
 #Import data ----
 colofit <-readRDS("output/colofit_filtered.rds")
 colofit<-as.data.table(colofit)
-
-#Apply the algorithm ----
-
-colofit[, bz := -0.6592014]
-colofit[,a := 1.6685765*(age/100)^3 -13.9435406*(age/100)^3 * log(age/100)]
-colofit[,f := -1.9965475*(fit_value/100)^(-0.5) - 0.2657153*(fit_value/100)^(-0.5)*log(fit_value/100)]
-colofit[,p :=  0.9208493 *log(plt/100)]
-colofit[,m := -3.9007829 * (mcv/100)]
-colofit[,s := 0.4543275 *(sex == 1)]
-colofit[,lp := a+f+p+m+s]
-colofit[,colofit_surv_predict := 1 - exp(bz)^exp(a+f+p+m+s)]
+bootstrap_indices <- readRDS("output/cf9/cf9_bootstrap_indices.rds")
 
 var.names <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 
@@ -101,24 +91,7 @@ var.names <- c("year", "sex",  "agecat", "eth", "imd", "reg")
 # summary(fit_original_id, times = 365)$n.event
 # summary(fit_boot_id, times = 365)$n.event
 
-
-# Generate bootstrap indices ----
-set.seed(123)
-bootstrap_indices <- vector("list", 1000)
-for (x in 1:1000) {
-  bootstrap_indices[[x]] <- sample(
-    1:nrow(colofit),
-    size = nrow(colofit),
-    replace = TRUE
-  )
-}
-saveRDS(
-  bootstrap_indices,
-  "output/cf9/cf9_bootstrap_indices.rds"
-)
-
 # Bootstrapping: FIT 10 ----
-
 for(x in 1:5){
   # Bootstrap sample
   samp <- colofit[bootstrap_indices[[x]]]
@@ -363,22 +336,22 @@ for(x in 1:5){
   } else {
     tabfit10 <- tabfit10[3, ]
     fwrite(tabfit10,
-           file = "output/cf9/cf9_tabfit10_overall.csv",
+           file = "output/cf10/cf10_tabfit10_overall.csv",
            append = TRUE,
            col.names = FALSE)
   }
   print(x)
 }
 
-boot_results <- fread("output/cf9/cf9_tabfit10_overall.csv")
+boot_results <- fread("output/cf10/cf10_tabfit10_overall.csv")
 
 saveRDS(boot_results,
-        "output/cf9/cf9_tabfit10_overall.rds")
+        "output/cf10/cf10_tabfit10_overall.rds")
 
 # Export HTML
 print(
   xtable::xtable(boot_results, digits = 4),
   type = "html",
-  file = "output/cf9/cf9_tabfit10_overall.html",
+  file = "output/cf10/cf10_tabfit10_overall.html",
   include.rownames = FALSE
 )
