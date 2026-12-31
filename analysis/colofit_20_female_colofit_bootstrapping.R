@@ -6,7 +6,7 @@ library(xtable)
 library(graphics)
 library(here)
 options(scipen = 1000000)
-dir.create("output/cf19", recursive = TRUE, showWarnings = FALSE)
+dir.create("output/cf20", recursive = TRUE, showWarnings = FALSE)
 
 
 ##Custom functions ----
