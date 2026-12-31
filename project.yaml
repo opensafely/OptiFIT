@@ -338,7 +338,19 @@ actions:
         tabfit10_female_rds: output/cf19/cf19_tabfit10_overall_female.rds
       moderately_sensitive:
         tabfit10_female_csv: output/cf19/cf19_tabfit10_overall_female.csv
-        tabfit10_female_html: output/cf19/cf19_tabfit10_overall_female.html      
+        tabfit10_female_html: output/cf19/cf19_tabfit10_overall_female.html  
+
+  colofit_20_female_colofit_bootstrapping:
+    run: r:v3 analysis/colofit_20_female_colofit_bootstrapping.R
+    needs: [colofit_15_female_analysis, colofit_16_sex_stratified_bootstrapping_indices]
+    outputs:
+      highly_sensitive:
+        tabcf1_female_rds: output/cf20/cf20_tabcf1_overall_female.rds
+      moderately_sensitive:
+        tabcf1_female_csv: output/cf20/cf20_tabcf1_overall_female.csv
+        tabcf1_female_html: output/cf20/cf20_tabcf1_overall_female.html
+
+      
 
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
