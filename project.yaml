@@ -302,6 +302,16 @@ actions:
         kmfit_male: output/cf15/cf15_fit10_performance_by_demographics_in_female.html
         kmcf1_male: output/cf15/cf15_cf1_performance_by_demographics_in_female.html
 
+  colofit_16_sex_stratified_bootstrapping_indices:
+    run: r:v3 analysis/colofit_16_sex_stratified_bootstrapping_indices.R
+    needs: [colofit_14_male_analysis, colofit_15_female_analysis]
+    outputs:
+      highly_sensitive:
+        bs_indices_male: output/cf16/cf16_bs_indices_male.rds
+        bs_indices_female: output/cf16/cf16_bs_indices_female.rds
+
+        
+
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
     outputs:

@@ -167,28 +167,28 @@ cf_male[, .N, keyby = reg]
 kmfit[Demographic == "Overall",test_pos_rate := cf_male[fit10 == TRUE, .N]/cf_male[, .N]]
 
 # Year
-kmfit[Demographic == "2019",test_pos_rate := cf_male[fit10 == 1 & year == "2019", .N]/cf_male[year == "2019", .N]]
-kmfit[Demographic == "2020",test_pos_rate := cf_male[fit10 == 1 & year == "2020", .N]/cf_male[year == "2020", .N]]
-kmfit[Demographic == "2021",test_pos_rate := cf_male[fit10 == 1 & year == "2021", .N]/cf_male[year == "2021", .N]]
-kmfit[Demographic == "2022",test_pos_rate := cf_male[fit10 == 1 & year == "2022", .N]/cf_male[year == "2022", .N]]
-kmfit[Demographic == "2023",test_pos_rate := cf_male[fit10 == 1 & year == "2023", .N]/cf_male[year == "2023", .N]]
-kmfit[Demographic == "2024",test_pos_rate := cf_male[fit10 == 1 & year == "2024", .N]/cf_male[year == "2024", .N]]
+kmfit[Demographic == "2019",test_pos_rate := cf_male[fit10 == TRUE & year == "2019", .N]/cf_male[year == "2019", .N]]
+kmfit[Demographic == "2020",test_pos_rate := cf_male[fit10 == TRUE & year == "2020", .N]/cf_male[year == "2020", .N]]
+kmfit[Demographic == "2021",test_pos_rate := cf_male[fit10 == TRUE & year == "2021", .N]/cf_male[year == "2021", .N]]
+kmfit[Demographic == "2022",test_pos_rate := cf_male[fit10 == TRUE & year == "2022", .N]/cf_male[year == "2022", .N]]
+kmfit[Demographic == "2023",test_pos_rate := cf_male[fit10 == TRUE & year == "2023", .N]/cf_male[year == "2023", .N]]
+kmfit[Demographic == "2024",test_pos_rate := cf_male[fit10 == TRUE & year == "2024", .N]/cf_male[year == "2024", .N]]
 
 # Age
-kmfit[Demographic == "18-39",test_pos_rate := cf_male[fit10 == 1 & agecat == "18-39", .N]/cf_male[agecat == "18-39", .N]]
-kmfit[Demographic == "40-49",test_pos_rate := cf_male[fit10 == 1 & agecat == "40-49", .N]/cf_male[agecat == "40-49", .N]]
-kmfit[Demographic == "50-59",test_pos_rate := cf_male[fit10 == 1 & agecat == "50-59", .N]/cf_male[agecat == "50-59", .N]]
-kmfit[Demographic == "60-69",test_pos_rate := cf_male[fit10 == 1 & agecat == "60-69", .N]/cf_male[agecat == "60-69", .N]]
-kmfit[Demographic == "70-79",test_pos_rate := cf_male[fit10 == 1 & agecat == "70-79", .N]/cf_male[agecat == "70-79", .N]]
-kmfit[Demographic == ">=80",test_pos_rate := cf_male[fit10 == 1 & agecat == ">=80", .N]/cf_male[agecat == ">=80", .N]]
+kmfit[Demographic == "18-39",test_pos_rate := cf_male[fit10 == TRUE & agecat == "18-39", .N]/cf_male[agecat == "18-39", .N]]
+kmfit[Demographic == "40-49",test_pos_rate := cf_male[fit10 == TRUE & agecat == "40-49", .N]/cf_male[agecat == "40-49", .N]]
+kmfit[Demographic == "50-59",test_pos_rate := cf_male[fit10 == TRUE & agecat == "50-59", .N]/cf_male[agecat == "50-59", .N]]
+kmfit[Demographic == "60-69",test_pos_rate := cf_male[fit10 == TRUE & agecat == "60-69", .N]/cf_male[agecat == "60-69", .N]]
+kmfit[Demographic == "70-79",test_pos_rate := cf_male[fit10 == TRUE & agecat == "70-79", .N]/cf_male[agecat == "70-79", .N]]
+kmfit[Demographic == ">=80",test_pos_rate := cf_male[fit10 == TRUE & agecat == ">=80", .N]/cf_male[agecat == ">=80", .N]]
 
 # Ethnicity
-kmfit[Demographic == "White", test_pos_rate := cf_male[fit10 == 1 & eth == "White", .N]/cf_male[eth == "White", .N]]
-kmfit[Demographic == "Mixed", test_pos_rate := cf_male[fit10 == 1 & eth == "Mixed", .N]/cf_male[eth == "Mixed", .N]]
-kmfit[Demographic == "Asian", test_pos_rate := cf_male[fit10 == 1 & eth == "Asian", .N]/cf_male[eth == "Asian", .N]]
-kmfit[Demographic == "Black", test_pos_rate := cf_male[fit10 == 1 & eth == "Black", .N]/cf_male[eth == "Black", .N]]
-kmfit[Demographic == "Others", test_pos_rate := cf_male[fit10 == 1 & eth == "Others", .N]/cf_male[eth == "Others", .N]]
-kmfit[Demographic == "Unavailable", test_pos_rate := cf_male[fit10 == 1 & eth == "Unavailable", .N]/cf_male[eth == "Unavailable", .N]]
+kmfit[Demographic == "White", test_pos_rate := cf_male[fit10 == TRUE & eth == "White", .N]/cf_male[eth == "White", .N]]
+kmfit[Demographic == "Mixed", test_pos_rate := cf_male[fit10 == TRUE & eth == "Mixed", .N]/cf_male[eth == "Mixed", .N]]
+kmfit[Demographic == "Asian", test_pos_rate := cf_male[fit10 == TRUE & eth == "Asian", .N]/cf_male[eth == "Asian", .N]]
+kmfit[Demographic == "Black", test_pos_rate := cf_male[fit10 == TRUE & eth == "Black", .N]/cf_male[eth == "Black", .N]]
+kmfit[Demographic == "Others", test_pos_rate := cf_male[fit10 == TRUE & eth == "Others", .N]/cf_male[eth == "Others", .N]]
+kmfit[Demographic == "Unavailable", test_pos_rate := cf_male[fit10 == TRUE & eth == "Unavailable", .N]/cf_male[eth == "Unavailable", .N]]
 
 # IMD
 kmfit[Demographic == "IMD 1 (Most deprived)", test_pos_rate := cf_male[fit10 == TRUE & imd == "1 (most deprived)", .N]/cf_male[imd == "1 (most deprived)", .N]]
@@ -199,13 +199,13 @@ kmfit[Demographic == "IMD 5 (Least deprived)", test_pos_rate := cf_male[fit10 ==
 kmfit[Demographic == "IMD Unknown", test_pos_rate := cf_male[fit10 == TRUE & imd == "unknown", .N]/cf_male[imd == "unknown", .N]]
 
 # Region
-kmfit[Demographic == "East", test_pos_rate := cf_male[fit10 == 1 & reg == "East", .N]/cf_male[reg == "East", .N]]
-kmfit[Demographic == "East Midlands", test_pos_rate := cf_male[fit10 == 1 & reg == "East Midlands", .N]/cf_male[reg == "East Midlands", .N]]
-kmfit[Demographic == "London", test_pos_rate := cf_male[fit10 == 1 & reg == "London", .N]/cf_male[reg == "London", .N]]
-kmfit[Demographic == "North West", test_pos_rate := cf_male[fit10 == 1 & reg == "North West", .N]/cf_male[reg == "North West", .N]]
-kmfit[Demographic == "South East", test_pos_rate := cf_male[fit10 == 1 & reg == "South East", .N]/cf_male[reg == "South East", .N]]
-kmfit[Demographic == "South West", test_pos_rate := cf_male[fit10 == 1 & reg == "South West", .N]/cf_male[reg == "South West", .N]]
-kmfit[Demographic == "Yorkshire and The Humber", test_pos_rate := cf_male[fit10 == 1 & reg == "Yorkshire and The Humber", .N]/cf_male[reg == "Yorkshire and The Humber", .N]]
+kmfit[Demographic == "East", test_pos_rate := cf_male[fit10 == TRUE & reg == "East", .N]/cf_male[reg == "East", .N]]
+kmfit[Demographic == "East Midlands", test_pos_rate := cf_male[fit10 == TRUE & reg == "East Midlands", .N]/cf_male[reg == "East Midlands", .N]]
+kmfit[Demographic == "London", test_pos_rate := cf_male[fit10 == TRUE & reg == "London", .N]/cf_male[reg == "London", .N]]
+kmfit[Demographic == "North West", test_pos_rate := cf_male[fit10 == TRUE & reg == "North West", .N]/cf_male[reg == "North West", .N]]
+kmfit[Demographic == "South East", test_pos_rate := cf_male[fit10 == TRUE & reg == "South East", .N]/cf_male[reg == "South East", .N]]
+kmfit[Demographic == "South West", test_pos_rate := cf_male[fit10 == TRUE & reg == "South West", .N]/cf_male[reg == "South West", .N]]
+kmfit[Demographic == "Yorkshire and The Humber", test_pos_rate := cf_male[fit10 == TRUE & reg == "Yorkshire and The Humber", .N]/cf_male[reg == "Yorkshire and The Humber", .N]]
 
 
 ## Add overall crc free ----
@@ -376,28 +376,28 @@ setnames(kmcf1, c("FALSE", "TRUE"), c("CRC Free CF<1", "CRC Free CF>=1"))
 kmcf1[Demographic == "Overall",test_pos_rate := cf_male[cf1 == TRUE, .N]/cf_male[, .N]]
 
 # Year
-kmcf1[Demographic == "2019",test_pos_rate := cf_male[cf1 == 1 & year == "2019", .N]/cf_male[year == "2019", .N]]
-kmcf1[Demographic == "2020",test_pos_rate := cf_male[cf1 == 1 & year == "2020", .N]/cf_male[year == "2020", .N]]
-kmcf1[Demographic == "2021",test_pos_rate := cf_male[cf1 == 1 & year == "2021", .N]/cf_male[year == "2021", .N]]
-kmcf1[Demographic == "2022",test_pos_rate := cf_male[cf1 == 1 & year == "2022", .N]/cf_male[year == "2022", .N]]
-kmcf1[Demographic == "2023",test_pos_rate := cf_male[cf1 == 1 & year == "2023", .N]/cf_male[year == "2023", .N]]
-kmcf1[Demographic == "2024",test_pos_rate := cf_male[cf1 == 1 & year == "2024", .N]/cf_male[year == "2024", .N]]
+kmcf1[Demographic == "2019",test_pos_rate := cf_male[cf1 == TRUE & year == "2019", .N]/cf_male[year == "2019", .N]]
+kmcf1[Demographic == "2020",test_pos_rate := cf_male[cf1 == TRUE & year == "2020", .N]/cf_male[year == "2020", .N]]
+kmcf1[Demographic == "2021",test_pos_rate := cf_male[cf1 == TRUE & year == "2021", .N]/cf_male[year == "2021", .N]]
+kmcf1[Demographic == "2022",test_pos_rate := cf_male[cf1 == TRUE & year == "2022", .N]/cf_male[year == "2022", .N]]
+kmcf1[Demographic == "2023",test_pos_rate := cf_male[cf1 == TRUE & year == "2023", .N]/cf_male[year == "2023", .N]]
+kmcf1[Demographic == "2024",test_pos_rate := cf_male[cf1 == TRUE & year == "2024", .N]/cf_male[year == "2024", .N]]
 
 # Age
-kmcf1[Demographic == "18-39",test_pos_rate := cf_male[cf1 == 1 & agecat == "18-39", .N]/cf_male[agecat == "18-39", .N]]
-kmcf1[Demographic == "40-49",test_pos_rate := cf_male[cf1 == 1 & agecat == "40-49", .N]/cf_male[agecat == "40-49", .N]]
-kmcf1[Demographic == "50-59",test_pos_rate := cf_male[cf1 == 1 & agecat == "50-59", .N]/cf_male[agecat == "50-59", .N]]
-kmcf1[Demographic == "60-69",test_pos_rate := cf_male[cf1 == 1 & agecat == "60-69", .N]/cf_male[agecat == "60-69", .N]]
-kmcf1[Demographic == "70-79",test_pos_rate := cf_male[cf1 == 1 & agecat == "70-79", .N]/cf_male[agecat == "70-79", .N]]
-kmcf1[Demographic == ">=80",test_pos_rate := cf_male[cf1 == 1 & agecat == ">=80", .N]/cf_male[agecat == ">=80", .N]]
+kmcf1[Demographic == "18-39",test_pos_rate := cf_male[cf1 == TRUE & agecat == "18-39", .N]/cf_male[agecat == "18-39", .N]]
+kmcf1[Demographic == "40-49",test_pos_rate := cf_male[cf1 == TRUE & agecat == "40-49", .N]/cf_male[agecat == "40-49", .N]]
+kmcf1[Demographic == "50-59",test_pos_rate := cf_male[cf1 == TRUE & agecat == "50-59", .N]/cf_male[agecat == "50-59", .N]]
+kmcf1[Demographic == "60-69",test_pos_rate := cf_male[cf1 == TRUE & agecat == "60-69", .N]/cf_male[agecat == "60-69", .N]]
+kmcf1[Demographic == "70-79",test_pos_rate := cf_male[cf1 == TRUE & agecat == "70-79", .N]/cf_male[agecat == "70-79", .N]]
+kmcf1[Demographic == ">=80",test_pos_rate := cf_male[cf1 == TRUE & agecat == ">=80", .N]/cf_male[agecat == ">=80", .N]]
 
 # Ethnicity
-kmcf1[Demographic == "White", test_pos_rate := cf_male[cf1 == 1 & eth == "White", .N]/cf_male[eth == "White", .N]]
-kmcf1[Demographic == "Mixed", test_pos_rate := cf_male[cf1 == 1 & eth == "Mixed", .N]/cf_male[eth == "Mixed", .N]]
-kmcf1[Demographic == "Asian", test_pos_rate := cf_male[cf1 == 1 & eth == "Asian", .N]/cf_male[eth == "Asian", .N]]
-kmcf1[Demographic == "Black", test_pos_rate := cf_male[cf1 == 1 & eth == "Black", .N]/cf_male[eth == "Black", .N]]
-kmcf1[Demographic == "Others", test_pos_rate := cf_male[cf1 == 1 & eth == "Others", .N]/cf_male[eth == "Others", .N]]
-kmcf1[Demographic == "Unavailable", test_pos_rate := cf_male[cf1 == 1 & eth == "Unavailable", .N]/cf_male[eth == "Unavailable", .N]]
+kmcf1[Demographic == "White", test_pos_rate := cf_male[cf1 == TRUE & eth == "White", .N]/cf_male[eth == "White", .N]]
+kmcf1[Demographic == "Mixed", test_pos_rate := cf_male[cf1 == TRUE & eth == "Mixed", .N]/cf_male[eth == "Mixed", .N]]
+kmcf1[Demographic == "Asian", test_pos_rate := cf_male[cf1 == TRUE & eth == "Asian", .N]/cf_male[eth == "Asian", .N]]
+kmcf1[Demographic == "Black", test_pos_rate := cf_male[cf1 == TRUE & eth == "Black", .N]/cf_male[eth == "Black", .N]]
+kmcf1[Demographic == "Others", test_pos_rate := cf_male[cf1 == TRUE & eth == "Others", .N]/cf_male[eth == "Others", .N]]
+kmcf1[Demographic == "Unavailable", test_pos_rate := cf_male[cf1 == TRUE & eth == "Unavailable", .N]/cf_male[eth == "Unavailable", .N]]
 
 # IMD
 kmcf1[Demographic == "IMD 1 (Most deprived)", test_pos_rate := cf_male[cf1 == TRUE & imd == "1 (most deprived)", .N]/cf_male[imd == "1 (most deprived)", .N]]
@@ -408,13 +408,13 @@ kmcf1[Demographic == "IMD 5 (Least deprived)", test_pos_rate := cf_male[cf1 == T
 kmcf1[Demographic == "IMD Unknown", test_pos_rate := cf_male[cf1 == TRUE & imd == "unknown", .N]/cf_male[imd == "unknown", .N]]
 
 # Region
-kmcf1[Demographic == "East", test_pos_rate := cf_male[cf1 == 1 & reg == "East", .N]/cf_male[reg == "East", .N]]
-kmcf1[Demographic == "East Midlands", test_pos_rate := cf_male[cf1 == 1 & reg == "East Midlands", .N]/cf_male[reg == "East Midlands", .N]]
-kmcf1[Demographic == "London", test_pos_rate := cf_male[cf1 == 1 & reg == "London", .N]/cf_male[reg == "London", .N]]
-kmcf1[Demographic == "North West", test_pos_rate := cf_male[cf1 == 1 & reg == "North West", .N]/cf_male[reg == "North West", .N]]
-kmcf1[Demographic == "South East", test_pos_rate := cf_male[cf1 == 1 & reg == "South East", .N]/cf_male[reg == "South East", .N]]
-kmcf1[Demographic == "South West", test_pos_rate := cf_male[cf1 == 1 & reg == "South West", .N]/cf_male[reg == "South West", .N]]
-kmcf1[Demographic == "Yorkshire and The Humber", test_pos_rate := cf_male[cf1 == 1 & reg == "Yorkshire and The Humber", .N]/cf_male[reg == "Yorkshire and The Humber", .N]]
+kmcf1[Demographic == "East", test_pos_rate := cf_male[cf1 == TRUE & reg == "East", .N]/cf_male[reg == "East", .N]]
+kmcf1[Demographic == "East Midlands", test_pos_rate := cf_male[cf1 == TRUE & reg == "East Midlands", .N]/cf_male[reg == "East Midlands", .N]]
+kmcf1[Demographic == "London", test_pos_rate := cf_male[cf1 == TRUE & reg == "London", .N]/cf_male[reg == "London", .N]]
+kmcf1[Demographic == "North West", test_pos_rate := cf_male[cf1 == TRUE & reg == "North West", .N]/cf_male[reg == "North West", .N]]
+kmcf1[Demographic == "South East", test_pos_rate := cf_male[cf1 == TRUE & reg == "South East", .N]/cf_male[reg == "South East", .N]]
+kmcf1[Demographic == "South West", test_pos_rate := cf_male[cf1 == TRUE & reg == "South West", .N]/cf_male[reg == "South West", .N]]
+kmcf1[Demographic == "Yorkshire and The Humber", test_pos_rate := cf_male[cf1 == TRUE & reg == "Yorkshire and The Humber", .N]/cf_male[reg == "Yorkshire and The Humber", .N]]
 
 
 ## Add overall crc free ----
