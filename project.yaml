@@ -263,6 +263,20 @@ actions:
       moderately_sensitive:
         tabcf1_csv: output/cf11/cf11_tabcf1_overall.csv
         tabcf1_html: output/cf11/cf11_tabcf1_overall.html
+  
+  colofit_12_confidence_intervals:
+    run: r:v3 analysis/colofit_12_confidence_intervals.R
+    needs: [colofit_10_fit10_bootstrapping, colofit_11_colofit_bootstrapping]
+    outputs:
+      highly_sensitive:
+        diff_summary_rds: output/cf12/cf12_difference_summary.rds
+        fit10_ci_rds: output/cf12/cf12_fit10_bs_ci_overall.rds
+        cf1_ci_rds: output/cf12/cf12_cf1_bs_ci_overall.rds
+      moderately_sensitive:
+        diff: output/cf12/cf12_difference_between_cf1_and_fit10.html
+        diff_summary_html: output/cf12/cf12_difference_summary.html
+        fit10_ci_html: output/cf12/cf12_fit10_bs_ci_overall.html
+        cf1_ci_html: output/cf12/cf12_cf1_bs_ci_overall.html
 
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
