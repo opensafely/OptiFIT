@@ -278,6 +278,30 @@ actions:
         fit10_ci_html: output/cf12/cf12_fit10_bs_ci_overall.html
         cf1_ci_html: output/cf12/cf12_cf1_bs_ci_overall.html
 
+  colofit_14_male_analysis:
+    run: r:v3 analysis/colofit_14_male_analysis.R
+    needs: [test_analysis_16_set_colofit_cohort]
+    outputs:
+      highly_sensitive:
+        dataset_filtered_male: output/cf14/cf14_colofit_filtered_male.rds
+        kmfit_male: output/cf14/cf14_fit10_performance_by_demographics_in_male.rds
+        kmcf1_male: output/cf14/cf14_cf1_performance_by_demographics_in_male.rds
+      moderately_sensitive:
+        kmfit_male: output/cf14/cf14_fit10_performance_by_demographics_in_male.html
+        kmcf1_male: output/cf14/cf14_cf1_performance_by_demographics_in_male.html
+
+  colofit_15_female_analysis:
+    run: r:v3 analysis/colofit_15_female_analysis.R
+    needs: [test_analysis_16_set_colofit_cohort]
+    outputs:
+      highly_sensitive:
+        dataset_filtered_male: output/cf15/cf15_colofit_filtered_female.rds
+        kmfit_male: output/cf15/cf15_fit10_performance_by_demographics_in_female.rds
+        kmcf1_male: output/cf15/cf15_cf1_performance_by_demographics_in_female.rds
+      moderately_sensitive:
+        kmfit_male: output/cf15/cf15_fit10_performance_by_demographics_in_female.html
+        kmcf1_male: output/cf15/cf15_cf1_performance_by_demographics_in_female.html
+
   generate_dataset_value_null:
     run: ehrql:v1 generate-dataset analysis/dataset_definition_value_null.py --output output/dataset_value_null.csv.gz
     outputs:
