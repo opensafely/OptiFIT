@@ -320,11 +320,15 @@ actions:
         tabfit10_male_csv: output/cf17/cf17_tabfit10_overall_male.csv
         tabfit10_male_html: output/cf17/cf17_tabfit10_overall_male.html
 
-  colofit_18_female_colofit_bootstrapping:
-    run: r:v3 analysis/colofit_18_female_colofit_bootstrapping.R
-    needs: [test_analysis_16_set_colofit_cohort, colofit_9_bootstrapping_indices]
+  colofit_18_male_colofit_bootstrapping:
+    run: r:v3 analysis/colofit_18_male_colofit_bootstrapping.R
+    needs: [colofit_14_male_analysis, colofit_16_sex_stratified_bootstrapping_indices]
     outputs:
-      highly_sensitive: {}
+      highly_sensitive:
+        tabcf1_male_rds: output/cf18/cf18_tabcf1_overall_male.rds
+      moderately_sensitive:
+        tabcf1_male_csv: output/cf18/cf18_tabcf1_overall_male.csv
+        tabcf1_male_html: output/cf18/cf18_tabcf1_overall_male.html
       
 
   generate_dataset_value_null:
